@@ -22,3 +22,6 @@ node test-sin-gluten.js
 ```
 
 Comprueba que ninguna receta ni ingrediente mencione gluten, que la avena sea certificada, que la soja sea tamari, que pan/pasta/harina sean productos especiales y que haya variedad suficiente por turno y exclusión. Al cambiar `index.html` o `datos.js`, sube `VERSION` en `sw.js`.
+
+## Licencia
+MIT. Consulta el fichero [LICENSE](LICENSE). El software se ofrece «tal cual»: los datos de recetas y supermercados son orientativos y no sustituyen a la etiqueta de cada producto ni al consejo de un profesional.
