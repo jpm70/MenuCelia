@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="description" content="Menú semanal sin gluten dentro de tu presupuesto, con lista de la compra y guía de supermercados.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MenuCelia">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MenuCelia · Menú semanal y compra sin gluten</title>
+<script>try{var t=localStorage.getItem('mc_theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+:root{--ink:#14213d;--ink2:#3a4a6b;--bg:#eef2f8;--card:#fff;--line:#d9e0ec;--head:#14213d;--on-ink:#fff;--amber:#f2a900;--amber-d:#b97d00;--ok:#1f8a5b;--warn:#c2410c;--r:16px}
+html[data-theme=dark]{--ink:#e8edf7;--ink2:#a9b6d0;--bg:#0c1222;--card:#16203a;--line:#2a3757;--head:#080d19;--on-ink:#0c1222;--amber-d:#f2a900;color-scheme:dark}
+.logo{display:flex;align-items:center;gap:8px}.logo img{width:34px;height:34px}
+.tg{background:transparent;border:1px solid #ffffff33;color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.brand{display:inline-block;margin-top:8px}.brand a{color:var(--amber-d);font-weight:700}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--head);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
+.hw{max-width:980px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;letter-spacing:.2px}.logo b{color:var(--amber)}
+.sum{font-size:13px;opacity:.85;margin-left:auto}
+nav{display:flex;gap:6px;width:100%}
+nav button{flex:1;background:transparent;border:1px solid #ffffff33;color:#fff;border-radius:999px;padding:8px 10px;font:inherit;font-weight:600;cursor:pointer}
+nav button[aria-selected=true]{background:var(--amber);border-color:var(--amber);color:#14213d}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+h2{margin:0 0 4px;font-size:18px}h3{margin:0 0 8px;font-size:16px}
+.mut{color:var(--ink2);font-size:14px}
+.grid{display:grid;gap:14px;grid-template-columns:1fr 1fr}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.step{display:inline-flex;align-items:center;gap:10px;margin-top:8px}
+.step button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+.step output{min-width:40px;text-align:center;font-size:22px;font-weight:700}
+input[type=range]{width:100%;accent-color:var(--amber-d)}
+input[type=number]{width:90px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.cta{display:block;width:100%;background:var(--amber);color:#14213d;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+.cta:hover{background:#ffb81f}
+.warn{background:#fff4e5;border:1px solid #f5c98a;color:#7a4300;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.safe{background:#e8f6ef;border:1px solid #a5dcc1;color:#0f5a3a;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:14px}
+.day h3{display:flex;justify-content:space-between}
+.meal{border-top:1px solid var(--line);padding:10px 0}
+.meal:first-of-type{border-top:0}
+.meal .top{display:flex;gap:10px;align-items:flex-start}
+.tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--amber-d)}
+.meal .nm{font-weight:600;flex:1}
+.meal .pr{font-size:13px;color:var(--ink2);white-space:nowrap}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+details summary{cursor:pointer;font-size:14px;color:var(--ink2);margin-top:6px}
+details ul,details ol{margin:6px 0 6px 18px;padding:0;font-size:14px}
+.cross{background:#fff4e5;border-left:4px solid var(--amber);padding:6px 10px;font-size:13px;margin-top:6px;border-radius:4px}
+.aisle{margin:18px 0 6px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2)}
+.item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.item input{width:22px;height:22px;margin-top:2px;accent-color:var(--ok)}
+.item.done .nm{text-decoration:line-through;opacity:.5}
+.item .nm{flex:1}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+.b-nat{background:#e8f6ef;color:#0f5a3a}
+.b-env{background:#fff4e5;color:#9a4a00}
+.b-esp{background:#fde8e8;color:#a31616}
+.nota{display:block;font-size:12.5px;color:var(--ink2)}
+.empty{text-align:center;padding:30px 10px;color:var(--ink2)}
+footer{max-width:980px;margin:0 auto;padding:6px 16px 40px;font-size:12.5px;color:var(--ink2)}
+.over{color:var(--warn);font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="hw">
+  <div class="logo"><img src="data:image/png;base64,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" alt="Un fantasma en el sistema" width="34" height="34"><span>Menú<b>Celia</b></span></div>
+  <div class="sum" id="sum"></div>
+  <button class="tg" id="tema" type="button" aria-label="Cambiar entre modo claro y oscuro">Modo</button>
+  <nav role="tablist" aria-label="Secciones">
+    <button role="tab" data-v="plan" aria-selected="true">Planificar</button>
+    <button role="tab" data-v="menu" aria-selected="false">Menú</button>
+    <button role="tab" data-v="compra" aria-selected="false">Compra</button>
+  </nav>
+</div></header>
+<main id="app"></main>
+<footer><span class="brand">Hecho por <a href="https://www.unfantasmaenelsistema.com" target="_blank" rel="noopener">Un fantasma en el sistema</a></span><br>MenuCelia es una ayuda de planificación, no un consejo médico ni dietético. Los alimentos procesados cambian de fórmula: lee siempre la etiqueta y consulta la lista de alimentos aptos de la Federación de Asociaciones de Celíacos de España (FACE) y a tu médico o dietista.</footer>
+<script src="datos.js"></script>
+<script>
+(() => {
+const D = MC_DATA, KEY = 'menucelia.v1';
+const DIAS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const TURNOS = ['desayuno','comida','cena'];
+const def = { pers: 2, presu: 70, dias: 7, turnos: { desayuno: false, comida: true, cena: true }, estilos: ['equilibrado'], evitar: [], supers: ['mercadona'], mixto: false, plan: [], checks: {}, view: 'plan' };
+let S; try { S = Object.assign({}, def, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = { ...def }; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const $ = s => document.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = n => n.toFixed(2).replace('.', ',') + ' €';
+const R = id => D.recetas.find(r => r.id === id);
+
+const ingCost = (id, q) => { const g = D.ing[id]; return g.u === 'ud' ? g.c * q : g.c * q / 1000; };
+const recCost = (r, pers) => Object.entries(r.i).reduce((s, [id, q]) => s + ingCost(id, q * pers), 0);
+const allergens = r => new Set(Object.keys(r.i).flatMap(id => D.ing[id].a || []));
+const allowed = r => !S.evitar.some(a => allergens(r).has(a));
+const styled = r => S.estilos.length === 0 || S.estilos.some(e => r.e.includes(e));
+const turnosOn = () => TURNOS.filter(t => S.turnos[t]);
+const planCost = () => S.plan.reduce((s, m) => s + recCost(R(m.rid), S.pers), 0);
+
+function pool(t) {
+  let p = D.recetas.filter(r => r.t === t && allowed(r) && styled(r));
+  if (p.length < 3) p = D.recetas.filter(r => r.t === t && allowed(r)); // relaja el estilo si no hay variedad
+  return p;
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+function generar() {
+  const plan = [], recientes = {};
+  for (let d = 0; d < S.dias; d++) for (const t of turnosOn()) {
+    const p = pool(t); if (!p.length) continue;
+    const rec = (recientes[t] = recientes[t] || []);
+    let cand = p.filter(r => !rec.includes(r.id)); if (!cand.length) cand = p;
+    const r = pick(cand); rec.push(r.id); if (rec.length > Math.min(4, p.length - 1)) rec.shift();
+    plan.push({ d, t, rid: r.id });
+  }
+  // ajusta al presupuesto: cambia la comida más cara por una alternativa más barata
+  for (let k = 0; k < 300 && plan.reduce((s, m) => s + recCost(R(m.rid), S.pers), 0) > S.presu; k++) {
+    const orden = [...plan].sort((a, b) => recCost(R(b.rid), S.pers) - recCost(R(a.rid), S.pers));
+    let hecho = false;
+    for (const m of orden) {
+      const c0 = recCost(R(m.rid), S.pers);
+      const alt = pool(m.t).filter(r => recCost(r, S.pers) < c0 * 0.9);
+      if (alt.length) { m.rid = pick(alt).id; hecho = true; break; }
+    }
+    if (!hecho) break;
+  }
+  S.plan = plan; S.checks = {}; S.view = 'menu'; save(); render();
+}
+function cambiar(i) {
+  const m = S.plan[i], p = pool(m.t).filter(r => r.id !== m.rid);
+  if (!p.length) return; m.rid = pick(p).id; S.checks = {}; save(); render();
+}
+function lista() {
+  const acc = {};
+  for (const m of S.plan) for (const [id, q] of Object.entries(R(m.rid).i)) acc[id] = (acc[id] || 0) + q * S.pers;
+  return acc;
+}
+const fmtQ = (id, q) => { const g = D.ing[id]; if (g.u === 'ud') return (Math.ceil(q * 2) / 2).toString().replace('.', ',') + ' ud'; if (g.u === 'ml') return q >= 1000 ? (q / 1000).toFixed(2).replace('.', ',') + ' l' : Math.round(q) + ' ml'; return q >= 1000 ? (q / 1000).toFixed(2).replace('.', ',') + ' kg' : Math.round(q) + ' g'; };
+const badge = t => t === 'natural' ? '<span class="badge b-nat">Natural</span>' : t === 'envasado' ? '<span class="badge b-env">Comprobar etiqueta</span>' : '<span class="badge b-esp">Solo certificado sin gluten</span>';
+const defaultCross = r => Object.keys(r.i).some(id => D.ing[id].t === 'especial') ? 'Prepárala antes que las recetas con gluten, con utensilios y superficies limpias.' : 'Utensilios, tablas y sartén limpios.';
+
+// ---------- vistas ----------
+function vPlan() {
+  const chip = (txt, on, attr) => `<button class="chip" aria-pressed="${on}" ${attr}>${esc(txt)}</button>`;
+  return `
+  <div class="safe"><b>Todas las recetas están pensadas sin gluten.</b> Aun así, cada producto envasado aparece en la compra con aviso para comprobar la etiqueta.</div>
+  <div class="grid">
+    <section class="card"><h2>Comensales</h2><div class="step"><button data-a="pers-" aria-label="Restar">−</button><output>${S.pers}</output><button data-a="pers+" aria-label="Sumar">+</button></div>
+      <div class="chips">${chip('Hay no celíacos en casa', S.mixto, 'data-a="mixto"')}</div>
+      <div class="mut" style="margin-top:6px">Activa el aviso de contaminación cruzada en cada receta.</div></section>
+    <section class="card"><h2>Presupuesto</h2><div class="mut">${eur(S.presu / Math.max(1, S.pers * S.dias * Math.max(1, turnosOn().length)))} por ración aprox.</div>
+      <p style="margin:8px 0"><input type="number" id="presu" min="10" max="500" value="${S.presu}" aria-label="Presupuesto en euros"> €</p>
+      <input type="range" id="presur" min="10" max="300" step="5" value="${S.presu}" aria-label="Ajustar presupuesto"></section>
+    <section class="card"><h2>Días y turnos</h2><div class="step"><button data-a="dias-" aria-label="Menos días">−</button><output>${S.dias} d</output><button data-a="dias+" aria-label="Más días">+</button></div>
+      <div class="chips">${TURNOS.map(t => chip(t[0].toUpperCase() + t.slice(1) + 's', S.turnos[t], `data-a="turno" data-v="${t}"`)).join('')}</div></section>
+    <section class="card"><h2>Estilo de cocina</h2><div class="chips">${Object.entries(D.estilos).map(([k, v]) => chip(v, S.estilos.includes(k), `data-a="estilo" data-v="${k}"`)).join('')}</div>
+      <h3 style="margin-top:14px">Evitar además</h3><div class="chips">${Object.entries(D.evitar).map(([k, v]) => chip(v, S.evitar.includes(k), `data-a="evitar" data-v="${k}"`)).join('')}</div></section>
+    <section class="card" style="grid-column:1/-1"><h2>Tus supermercados</h2><div class="mut">Te diremos qué productos sin gluten especiales se citan en cada cadena y cuáles tendrás que buscar.</div>
+      <div class="chips">${Object.entries(D.supers).map(([k, v]) => chip(v.n, S.supers.includes(k), `data-a="super" data-v="${k}"`)).join('')}</div></section>
+  </div>
+  <button class="cta" data-a="gen">Generar menú y lista de la compra</button>`;
+}
+function vMenu() {
+  if (!S.plan.length) return `<div class="card empty">Aún no hay menú.<br>Ve a <b>Planificar</b> y pulsa «Generar».</div>`;
+  const tot = planCost(), over = tot > S.presu;
+  let h = `<div class="card"><h2>${eur(tot)} <span class="mut">de ${eur(S.presu)}</span></h2><div class="${over ? 'over' : 'mut'}">${over ? 'Se pasa del presupuesto con las recetas disponibles: sube el presupuesto o reduce días.' : 'Dentro de presupuesto (precios orientativos).'}</div></div>`;
+  if (S.mixto) h += `<div class="warn"><b>Hogar mixto:</b> cocina primero lo sin gluten, usa tabla, tostadora y colador propios, y no compartas mantequilla, mermelada o untables que hayan tocado pan.</div>`;
+  for (let d = 0; d < S.dias; d++) {
+    const ms = S.plan.map((m, i) => ({ ...m, i })).filter(m => m.d === d);
+    if (!ms.length) continue;
+    h += `<section class="card day"><h3><span>${DIAS[d % 7]}${S.dias > 7 ? ' ' + (Math.floor(d / 7) + 1) : ''}</span></h3>` + ms.map(m => {
+      const r = R(m.rid);
+      return `<div class="meal"><div class="top"><div class="nm"><span class="tag">${m.t}</span><br>${esc(r.n)}</div><div class="pr">${r.min} min<br>${eur(recCost(r, S.pers))}</div><button class="mini" data-a="swap" data-v="${m.i}">Cambiar</button></div>
+      <details><summary>Ingredientes y pasos</summary>
+        <ul>${Object.entries(r.i).map(([id, q]) => `<li>${esc(D.ing[id].n)} — ${fmtQ(id, q * S.pers)}${D.ing[id].t !== 'natural' ? badge(D.ing[id].t) : ''}</li>`).join('')}</ul>
+        <ol>${r.p.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+        ${S.mixto ? `<div class="cross"><b>Contaminación cruzada:</b> ${esc(r.c || defaultCross(r))}</div>` : ''}
+      </details></div>`;
+    }).join('') + `</section>`;
+  }
+  return h;
+}
+function vCompra() {
+  if (!S.plan.length) return `<div class="card empty">La lista aparece cuando generes el menú.</div>`;
+  const L = lista(), porP = {};
+  for (const id of Object.keys(L)) (porP[D.ing[id].p] = porP[D.ing[id].p] || []).push(id);
+  const sel = S.supers.filter(k => D.supers[k]);
+  const dondeItem = id => { // dónde se cita un producto especial
+    if (D.ing[id].t !== 'especial') return '';
+    const ok = sel.filter(k => D.supers[k].conf.includes(id)).map(k => D.supers[k].n);
+    return `<span class="nota"><b>Dónde:</b> ${ok.length ? 'citado en ' + esc(ok.join(', ')) : 'no confirmado en tus supermercados: busca el filtro «sin gluten» o la sección de dietética'}</span>`;
+  };
+  const especiales = Object.keys(L).filter(id => D.ing[id].t === 'especial');
+  let total = 0, h = '';
+  if (sel.length) h += `<div class="card"><h2>Dónde comprarlo</h2>` + sel.map(k => { const s = D.supers[k]; return `<div style="margin-top:10px"><b>${esc(s.n)}</b> <span class="badge b-nat">Gama ${s.gama}</span><span class="nota">${esc(s.nota)}</span></div>`; }).join('') +
+    (especiales.length ? `<div class="mut" style="margin-top:12px">Esta compra incluye ${especiales.length} producto${especiales.length > 1 ? 's' : ''} especial${especiales.length > 1 ? 'es' : ''} sin gluten. Suelen costar más: la OCU calculó una cesta sin gluten alrededor de un 10 % más cara.</div>` : '') + `</div>`;
+  h += `<div class="warn"><b>Antes de comprar:</b> los productos marcados «Comprobar etiqueta» o «Solo certificado sin gluten» deben llevar la indicación sin gluten o la espiga barrada. La fórmula cambia: mira siempre el envase.</div><div class="card">`;
+  for (const p of D.pasillos) {
+    if (!porP[p]) continue;
+    h += `<div class="aisle">${esc(p)}</div>` + porP[p].sort((a, b) => D.ing[a].n.localeCompare(D.ing[b].n, 'es')).map(id => {
+      const g = D.ing[id], c = ingCost(id, L[id]); total += c;
+      return `<label class="item ${S.checks[id] ? 'done' : ''}"><input type="checkbox" data-a="chk" data-v="${id}" ${S.checks[id] ? 'checked' : ''}><span class="nm">${esc(g.n)}${badge(g.t)}<span class="nota">${fmtQ(id, L[id])} · ${eur(c)}${g.nota ? ' · ' + esc(g.nota) : ''}</span>${dondeItem(id)}</span></label>`;
+    }).join('');
+  }
+  return h + `</div><div class="card"><h2>Total estimado ${eur(total)}</h2><div class="mut">Precios orientativos; compra por envases, así que lo real puede variar.</div></div>
+  <div class="card mut"><b>Fuentes sobre supermercados</b> (prensa y estudios entre 2019 y 2026; las gamas cambian):<ul style="margin:6px 0 0 18px;padding:0">${D.fuentes.map(f => `<li><a href="${esc(f.u)}" target="_blank" rel="noopener noreferrer">${esc(f.t)}</a></li>`).join('')}</ul></div>`;
+}
+function render() {
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === S.view));
+  $('#sum').textContent = S.plan.length ? `${S.pers} pers. · ${eur(planCost())} / ${eur(S.presu)}` : '';
+  $('#app').innerHTML = S.view === 'plan' ? vPlan() : S.view === 'menu' ? vMenu() : vCompra();
+  const n = $('#presu'), rg = $('#presur');
+  if (n) { n.oninput = () => { S.presu = Math.max(10, +n.value || 10); if (rg) rg.value = S.presu; save(); }; rg.oninput = () => { S.presu = +rg.value; n.value = S.presu; save(); }; }
+}
+document.addEventListener('click', e => {
+  const nb = e.target.closest('nav button'); if (nb) { S.view = nb.dataset.v; save(); render(); scrollTo(0, 0); return; }
+  const b = e.target.closest('[data-a]'); if (!b || b.type === 'checkbox') return;
+  const a = b.dataset.a, v = b.dataset.v, tog = (arr, x) => arr.includes(x) ? arr.filter(y => y !== x) : [...arr, x];
+  if (a === 'pers-') S.pers = Math.max(1, S.pers - 1); else if (a === 'pers+') S.pers = Math.min(12, S.pers + 1);
+  else if (a === 'dias-') S.dias = Math.max(1, S.dias - 1); else if (a === 'dias+') S.dias = Math.min(14, S.dias + 1);
+  else if (a === 'mixto') S.mixto = !S.mixto;
+  else if (a === 'turno') { const n = { ...S.turnos, [v]: !S.turnos[v] }; if (TURNOS.some(t => n[t])) S.turnos = n; }
+  else if (a === 'estilo') S.estilos = tog(S.estilos, v);
+  else if (a === 'evitar') S.evitar = tog(S.evitar, v);
+  else if (a === 'super') S.supers = tog(S.supers, v);
+  else if (a === 'gen') return generar();
+  else if (a === 'swap') return cambiar(+v);
+  save(); render();
+});
+document.addEventListener('change', e => { const c = e.target.closest('[data-a=chk]'); if (c) { S.checks[c.dataset.v] = c.checked; save(); c.closest('.item').classList.toggle('done', c.checked); } });
+const paintTema = () => { const d = document.documentElement.dataset.theme === 'dark'; $('#tema').textContent = d ? '☀ Claro' : '☾ Oscuro'; document.querySelector('meta[name=theme-color]').content = d ? '#080d19' : '#14213d'; };
+$('#tema').onclick = () => { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('mc_theme', n); } catch {} paintTema(); };
+paintTema();
+render();
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

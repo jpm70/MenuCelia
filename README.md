@@ -1,0 +1,24 @@
+# MenuCelia
+
+Planificador de menú semanal **sin gluten** dentro de tu presupuesto, con lista de la compra y guía de supermercados. PWA instalable, sin servidor: los datos se guardan en tu dispositivo.
+
+**Web:** https://jpm70.github.io/MenuCelia/
+
+## Qué hace
+- Eliges comensales, presupuesto, días, turnos, estilo de cocina y alérgenos a evitar.
+- Genera el menú con 62 recetas pensadas sin gluten y ajusta el coste al presupuesto.
+- Modo hogar mixto: avisos de contaminación cruzada en cada receta.
+- Lista de la compra por pasillos; cada producto indica si es natural, si hay que **comprobar la etiqueta** o si solo vale con **certificado sin gluten**.
+- Ficha de supermercados (Mercadona, Carrefour, Eroski, Alcampo, El Corte Inglés/Hipercor, Dia, Lidl) con fuentes.
+
+## Aviso importante
+MenuCelia es una ayuda de planificación, **no un consejo médico ni dietético**. Los productos envasados cambian de fórmula: lee siempre la etiqueta y consulta la lista de alimentos aptos de la [FACE](https://celiacos.org) y a tu médico o dietista. La información de supermercados procede de prensa y estudios (2019-2026) y puede haber cambiado; lo no confirmado aparece como tal.
+
+## Desarrollo
+Sitio estático: `index.html` + `datos.js`. Antes de tocar los datos:
+
+```
+node test-sin-gluten.js
+```
+
+Comprueba que ninguna receta ni ingrediente mencione gluten, que la avena sea certificada, que la soja sea tamari, que pan/pasta/harina sean productos especiales y que haya variedad suficiente por turno y exclusión. Al cambiar `index.html` o `datos.js`, sube `VERSION` en `sw.js`.
