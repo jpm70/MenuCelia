@@ -273,11 +273,17 @@ const MC_DATA = (() => {
     { t: 'L\'Express · ¿Dónde comprar comida sin gluten en 2026? (cita a Consum)', u: 'https://lexpress-franchise.com/es/ultimas-noticias/donde-comprar-comida-sin-gluten-supermercados/' },
     { t: 'El Corte Inglés · Sin gluten para todos', u: 'https://www.elcorteingles.es/aptc/sin-gluten-para-todos/' }
   ];
+  // REVISADO el 15/12/2026 frente a USDA FoodData Central (SR Legacy, 2018): frutas, verduras, carnes, pescados, legumbres,
+  // cereales y frutos secos coinciden (la mayoría al 0-3 %). Corregidos: pimiento, ternera para guisar y avena.
+  // Quedan como estimación por depender de variedad, corte o marca (no hay equivalente exacto en USDA): calabaza (26 kcal es
+  // calabaza común; la tipo cacahuete ronda 45), muslo de pollo (término medio con piel), jamón cocido y chorizo curado
+  // (valores de etiqueta española), queso fresco/rallado/curado, garbanzos y alubias de bote (según escurrido), pan sin gluten,
+  // tomate frito y mermelada. Hidratos = por diferencia (incluyen la fibra), como en USDA.
   // Valores nutricionales MEDIOS y ORIENTATIVOS por 100 g (o por 100 ml en líquidos), producto crudo/tal cual se compra:
   // [kcal, proteínas g, hidratos g, grasas g, fibra g]. Fuente: valores medios de tablas de composición (tipo BEDCA/USDA);
   // varían por marca y variedad. Revisa la etiqueta de los envasados.
   const nut = {
-    tomate: [18, .9, 3.9, .2, 1.2], cebolla: [40, 1.1, 9, .1, 1.7], ajo: [149, 6.4, 33, .5, 2.1], pimiento: [31, 1, 6, .3, 2.1],
+    tomate: [18, .9, 3.9, .2, 1.2], cebolla: [40, 1.1, 9, .1, 1.7], ajo: [149, 6.4, 33, .5, 2.1], pimiento: [26, 1, 6, .3, 2.1],
     calabacin: [17, 1.2, 3.1, .3, 1], zanahoria: [41, .9, 10, .2, 2.8], patata: [77, 2, 17, .1, 2.2], lechuga: [15, 1.4, 2.9, .2, 1.3],
     espinacas: [23, 2.9, 3.6, .4, 2.2], champi: [22, 3.1, 3.3, .3, 1], berenjena: [25, 1, 6, .2, 3], calabaza: [26, 1, 6.5, .1, .5],
     brocoli: [34, 2.8, 7, .4, 2.6], pepino: [15, .7, 3.6, .1, .5], limon: [29, 1.1, 9.3, .3, 2.8], aguacate: [160, 2, 8.5, 14.7, 6.7],
@@ -285,13 +291,13 @@ const MC_DATA = (() => {
     pera: [57, .4, 15, .1, 3.1], puerro: [61, 1.5, 14, .3, 1.8], judias: [31, 1.8, 7, .1, 2.7], boniato: [86, 1.6, 20, .1, 3],
     guisantes: [81, 5.4, 14, .4, 5.7], pechuga: [120, 22.5, 0, 2.6, 0], muslo: [160, 19, 0, 9, 0], ternera: [175, 20, 0, 10, 0],
     lomo: [143, 21, 0, 6, 0], merluza: [80, 17, 0, 1.5, 0], salmon: [208, 20, 0, 13, 0], atun: [116, 26, 0, 1, 0],
-    pavo: [105, 23, 0, 1.5, 0], ternerag: [150, 21, 0, 7, 0], bacalao: [82, 18, 0, .7, 0], dorada: [100, 19, 0, 2.5, 0],
+    pavo: [105, 23, 0, 1.5, 0], ternerag: [139, 22, 0, 5, 0], bacalao: [82, 18, 0, .7, 0], dorada: [100, 19, 0, 2.5, 0],
     sardinas: [200, 24, 0, 11, 0], huevo: [143, 12.6, .7, 9.5, 0], leche: [46, 3.3, 4.8, 1.6, 0], yogur: [61, 3.5, 4.7, 3.3, 0],
     quesofresco: [175, 11, 3, 13, 0], quesorallado: [330, 24, 1.5, 25, 0], mozzarella: [280, 18, 2, 22, 0], quesocurado: [400, 25, 1, 33, 0],
     arroz: [350, 7, 78, .6, 1.3], lentejas: [352, 25, 60, 1.1, 11], garbanzos: [120, 7, 17, 2.5, 5], quinoa: [368, 14, 64, 6, 7],
     harinamaiz: [360, 7, 77, 3, 7], tomatefrito: [80, 1.5, 10, 4, 1.5], tomatetriturado: [32, 1.5, 5.5, .3, 1.5],
     aceite: [813, 0, 0, 92, 0], caldo: [5, .5, .5, .2, 0], tamari: [60, 10, 5.6, .1, 0],
-    pastasg: [355, 7, 77, 1.5, 3], pansg: [250, 3, 47, 4.5, 4], avenasg: [370, 13, 60, 7, 10], harinasg: [350, 4, 80, 1.5, 3],
+    pastasg: [355, 7, 77, 1.5, 3], pansg: [250, 3, 47, 4.5, 4], avenasg: [379, 13.2, 67.7, 6.5, 10.1], harinasg: [350, 4, 80, 1.5, 3],
     tortitas: [385, 8, 81, 3, 3], tortillamaiz: [218, 5.7, 44, 2.8, 4.5], cacao: [228, 20, 58, 14, 33], miel: [304, .3, 82, 0, .2],
     nueces: [654, 15, 14, 65, 6.7], mermelada: [250, .5, 62, .1, 1], jamon: [110, 18, 1.5, 4, 0], chorizo: [450, 24, 2, 38, 0],
     polenta: [350, 8, 76, 1.5, 3], chia: [486, 17, 42, 31, 34], almendras: [579, 21, 22, 50, 12], alubias: [100, 7, 15, .5, 5]

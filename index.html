@@ -183,7 +183,7 @@ const nutRec = r => { const t = [0, 0, 0, 0, 0]; for (const [id, q] of Object.en
 const sumN = arr => arr.reduce((s, t) => s.map((x, i) => x + t[i]), [0, 0, 0, 0, 0]);
 const fm = n => n >= 10 ? String(Math.round(n)) : n.toFixed(1).replace('.', ',');
 const nutTabla = (t, titulo) => `<table class="nut"><caption>${esc(titulo)}</caption><thead><tr><th>Energía</th><th>Proteínas</th><th>Hidratos</th><th>Grasas</th><th>Fibra</th></tr></thead><tbody><tr><td>${Math.round(t[0])} kcal</td><td>${fm(t[1])} g</td><td>${fm(t[2])} g</td><td>${fm(t[3])} g</td><td>${fm(t[4])} g</td></tr></tbody></table>`;
-const NUT_AVISO = 'Valores medios orientativos por persona, calculados con tablas de composición. Varían según marca, variedad y cocinado, y no sustituyen la etiqueta ni el consejo de un dietista.';
+const NUT_AVISO = 'Valores medios orientativos por persona. Los de alimentos frescos, legumbres y cereales se han contrastado con la base de datos de USDA; los de envasados dependen de la marca. No sustituyen la etiqueta ni el consejo de un dietista.';
 function nutResumen() { // media por persona y día de lo planificado
   const dias = new Set(activos().map(m => m.d)); if (!dias.size) return '';
   const tot = sumN(activos().map(m => nutRec(R(m.rid)))), med = tot.map(x => x / dias.size);
