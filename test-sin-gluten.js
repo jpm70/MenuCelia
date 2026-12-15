@@ -46,6 +46,25 @@ for (const t of ['desayuno', 'comida', 'cena']) {
   }
 }
 
+// nutrición: todos los ingredientes con datos coherentes (kcal ≈ 4P + 4(H−F) + 9G + 2F, con tolerancia)
+const SIN_CHEQUEO_ENERGIA = ['cacao']; // fibra muy alta: las tablas reales se apartan de la fórmula
+for (const id of Object.keys(D.ing)) {
+  const v = D.nut[id];
+  if (!v || v.length !== 5 || v.some(x => !(x >= 0))) { ko(`nutrición ${id}: faltan datos o no son válidos`); continue; }
+  const [k, p, h, g, f] = v;
+  if (h < f) ko(`nutrición ${id}: la fibra supera a los hidratos`);
+  if (!SIN_CHEQUEO_ENERGIA.includes(id)) {
+    const est = 4 * p + 4 * (h - f) + 9 * g + 2 * f;
+    if (Math.abs(k - est) > Math.max(10, k * 0.3)) ko(`nutrición ${id}: ${k} kcal no cuadra con sus macros (estimado ${Math.round(est)})`);
+  }
+  if (D.ing[id].u === 'ud' && !(D.gud[id] > 0)) ko(`nutrición ${id}: unidad sin gramos por unidad`);
+}
+for (const id of Object.keys(D.nut)) if (!D.ing[id]) ko(`nutrición: ${id} no es un ingrediente`);
+for (const r of D.recetas) { // sanidad por ración: nada absurdo
+  let k = 0; for (const [i, q] of Object.entries(r.i)) k += D.nut[i][0] * (D.ing[i].u === 'ud' ? q * D.gud[i] : q) / 100;
+  if (k < 80 || k > 1100) ko(`receta ${r.id}: ${Math.round(k)} kcal por persona parece fuera de rango`);
+}
+
 const n = D.recetas.length, m = Object.keys(D.ing).length;
 if (fallos.length) { console.error(`FALLOS (${fallos.length}):\n- ` + fallos.join('\n- ')); process.exit(1); }
 console.log(`OK · ${n} recetas, ${m} ingredientes, sin fallos`);

@@ -20,6 +20,22 @@ html[data-theme=dark]{--ink:#e8edf7;--ink2:#a9b6d0;--bg:#0c1222;--card:#16203a;-
 .logo{display:flex;align-items:center;gap:8px}.logo img{width:34px;height:34px}
 .tg{background:transparent;border:1px solid #ffffff33;color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
 .brand{display:inline-block;margin-top:8px}.brand a{color:var(--amber-d);font-weight:700}
+.rowt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mini{min-height:34px}
+.share .mini{padding:8px 14px;font-weight:600}
+.share .wa{background:#1f8a5b;border-color:#1f8a5b;color:#fff}
+.picker{margin-top:8px;max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.opt{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--ink);border:0;border-bottom:1px solid var(--line);padding:10px 12px;font:inherit;font-size:14px;cursor:pointer}
+.opt:last-child{border-bottom:0}.opt.cur{background:#fff4e5;color:#14213d}
+.opt .mut{white-space:nowrap;font-size:12.5px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);max-width:90vw;background:#14213d;color:#fff;border:1px solid #ffffff33;border-radius:12px;padding:10px 16px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+table.nut{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.nut caption{text-align:left;font-weight:700;font-size:12.5px;color:var(--ink2);padding-bottom:4px}
+table.nut th,table.nut td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+table.nut th{background:var(--bg);font-weight:600;font-size:12px}
+.daynut{border-top:1px solid var(--line);margin-top:6px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:var(--head);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
@@ -89,16 +105,19 @@ footer{max-width:980px;margin:0 auto;padding:6px 16px 40px;font-size:12.5px;colo
 <script src="datos.js"></script>
 <script>
 (() => {
-const D = MC_DATA, KEY = 'menucelia.v1';
+const D = MC_DATA, KEY = 'menucelia.v1', WEB = 'https://jpm70.github.io/MenuCelia/';
 const DIAS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 const TURNOS = ['desayuno','comida','cena'];
-const def = { pers: 2, presu: 70, dias: 7, turnos: { desayuno: false, comida: true, cena: true }, estilos: ['equilibrado'], evitar: [], supers: ['mercadona'], mixto: false, plan: [], checks: {}, view: 'plan' };
+const def = { pers: 2, persT: {}, presu: 70, dias: 7, turnos: { desayuno: false, comida: true, cena: true }, estilos: ['equilibrado'], evitar: [], excl: [], supers: ['mercadona'], mixto: false, plan: [], checks: {}, sharePend: false, view: 'plan' };
 let S; try { S = Object.assign({}, def, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = { ...def }; }
+let pickOpen = null; // plato cuyo selector está abierto (no se guarda)
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eur = n => n.toFixed(2).replace('.', ',') + ' €';
 const R = id => D.recetas.find(r => r.id === id);
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const cap = t => t[0].toUpperCase() + t.slice(1);
 
 const ingCost = (id, q) => { const g = D.ing[id]; return g.u === 'ud' ? g.c * q : g.c * q / 1000; };
 const recCost = (r, pers) => Object.entries(r.i).reduce((s, [id, q]) => s + ingCost(id, q * pers), 0);
@@ -106,12 +125,16 @@ const allergens = r => new Set(Object.keys(r.i).flatMap(id => D.ing[id].a || [])
 const allowed = r => !S.evitar.some(a => allergens(r).has(a));
 const styled = r => S.estilos.length === 0 || S.estilos.some(e => r.e.includes(e));
 const turnosOn = () => TURNOS.filter(t => S.turnos[t]);
-const planCost = () => S.plan.reduce((s, m) => s + recCost(R(m.rid), S.pers), 0);
+const persFor = t => S.persT[t] || S.pers;           // comensales de ese turno
+const activos = () => S.plan.filter(m => m.rid);      // huecos con plato (los quitados no cuentan)
+const planCost = () => activos().reduce((s, m) => s + recCost(R(m.rid), persFor(m.t)), 0);
 
 function pool(t) {
-  let p = D.recetas.filter(r => r.t === t && allowed(r) && styled(r));
-  if (p.length < 3) p = D.recetas.filter(r => r.t === t && allowed(r)); // relaja el estilo si no hay variedad
-  return p;
+  const base = D.recetas.filter(r => r.t === t && allowed(r));
+  let p = base.filter(r => !S.excl.includes(r.id));
+  if (!p.length) p = base;                             // si descartaste todas, mejor algo que nada
+  const st = p.filter(styled);
+  return st.length >= 3 ? st : p;                      // relaja el estilo si no hay variedad
 }
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
@@ -124,75 +147,155 @@ function generar() {
     const r = pick(cand); rec.push(r.id); if (rec.length > Math.min(4, p.length - 1)) rec.shift();
     plan.push({ d, t, rid: r.id });
   }
-  // ajusta al presupuesto: cambia la comida más cara por una alternativa más barata
-  for (let k = 0; k < 300 && plan.reduce((s, m) => s + recCost(R(m.rid), S.pers), 0) > S.presu; k++) {
-    const orden = [...plan].sort((a, b) => recCost(R(b.rid), S.pers) - recCost(R(a.rid), S.pers));
+  const coste = () => plan.reduce((s, m) => s + recCost(R(m.rid), persFor(m.t)), 0);
+  for (let k = 0; k < 300 && coste() > S.presu; k++) { // ajusta al presupuesto: abarata el plato más caro
+    const orden = [...plan].sort((a, b) => recCost(R(b.rid), persFor(b.t)) - recCost(R(a.rid), persFor(a.t)));
     let hecho = false;
     for (const m of orden) {
-      const c0 = recCost(R(m.rid), S.pers);
-      const alt = pool(m.t).filter(r => recCost(r, S.pers) < c0 * 0.9);
+      const c0 = recCost(R(m.rid), persFor(m.t));
+      const alt = pool(m.t).filter(r => recCost(r, persFor(m.t)) < c0 * 0.9);
       if (alt.length) { m.rid = pick(alt).id; hecho = true; break; }
     }
     if (!hecho) break;
   }
-  S.plan = plan; S.checks = {}; S.view = 'menu'; save(); render();
+  S.plan = plan; S.checks = {}; S.view = 'menu'; pickOpen = null; save(); render();
 }
-function cambiar(i) {
+function otro(i) { // otro plato al azar para ese hueco
   const m = S.plan[i], p = pool(m.t).filter(r => r.id !== m.rid);
-  if (!p.length) return; m.rid = pick(p).id; S.checks = {}; save(); render();
+  if (!p.length) return toast('No hay más platos disponibles para ese turno.');
+  m.rid = pick(p).id; pickOpen = null; save(); render();
+}
+function descartar(i) { // «no me gusta»: no vuelve a salir
+  const m = S.plan[i]; if (!S.excl.includes(m.rid)) S.excl.push(m.rid);
+  const nombre = R(m.rid).n; otro(i); toast(`«${nombre}» no volverá a salir. Puedes recuperarlo en Planificar.`);
 }
 function lista() {
   const acc = {};
-  for (const m of S.plan) for (const [id, q] of Object.entries(R(m.rid).i)) acc[id] = (acc[id] || 0) + q * S.pers;
+  for (const m of activos()) for (const [id, q] of Object.entries(R(m.rid).i)) acc[id] = (acc[id] || 0) + q * persFor(m.t);
   return acc;
 }
 const fmtQ = (id, q) => { const g = D.ing[id]; if (g.u === 'ud') return (Math.ceil(q * 2) / 2).toString().replace('.', ',') + ' ud'; if (g.u === 'ml') return q >= 1000 ? (q / 1000).toFixed(2).replace('.', ',') + ' l' : Math.round(q) + ' ml'; return q >= 1000 ? (q / 1000).toFixed(2).replace('.', ',') + ' kg' : Math.round(q) + ' g'; };
 const badge = t => t === 'natural' ? '<span class="badge b-nat">Natural</span>' : t === 'envasado' ? '<span class="badge b-env">Comprobar etiqueta</span>' : '<span class="badge b-esp">Solo certificado sin gluten</span>';
 const defaultCross = r => Object.keys(r.i).some(id => D.ing[id].t === 'especial') ? 'Prepárala antes que las recetas con gluten, con utensilios y superficies limpias.' : 'Utensilios, tablas y sartén limpios.';
 
+// ---------- nutrición (por persona; valores medios orientativos) ----------
+const nutRec = r => { const t = [0, 0, 0, 0, 0]; for (const [id, q] of Object.entries(r.i)) { const g = D.ing[id].u === 'ud' ? q * D.gud[id] : q, f = g / 100, n = D.nut[id]; for (let i = 0; i < 5; i++) t[i] += n[i] * f; } return t; };
+const sumN = arr => arr.reduce((s, t) => s.map((x, i) => x + t[i]), [0, 0, 0, 0, 0]);
+const fm = n => n >= 10 ? String(Math.round(n)) : n.toFixed(1).replace('.', ',');
+const nutTabla = (t, titulo) => `<table class="nut"><caption>${esc(titulo)}</caption><thead><tr><th>Energía</th><th>Proteínas</th><th>Hidratos</th><th>Grasas</th><th>Fibra</th></tr></thead><tbody><tr><td>${Math.round(t[0])} kcal</td><td>${fm(t[1])} g</td><td>${fm(t[2])} g</td><td>${fm(t[3])} g</td><td>${fm(t[4])} g</td></tr></tbody></table>`;
+const NUT_AVISO = 'Valores medios orientativos por persona, calculados con tablas de composición. Varían según marca, variedad y cocinado, y no sustituyen la etiqueta ni el consejo de un dietista.';
+function nutResumen() { // media por persona y día de lo planificado
+  const dias = new Set(activos().map(m => m.d)); if (!dias.size) return '';
+  const tot = sumN(activos().map(m => nutRec(R(m.rid)))), med = tot.map(x => x / dias.size);
+  const e = [med[1] * 4, med[2] * 4, med[3] * 9], s = e[0] + e[1] + e[2] || 1;
+  return `<div class="card"><h2>Nutrición del menú</h2>${nutTabla(med, 'Media por persona y día (solo lo planificado)')}
+    <div class="mut" style="margin-top:8px">Reparto de la energía: proteínas ${Math.round(e[0] / s * 100)} % · hidratos ${Math.round(e[1] / s * 100)} % · grasas ${Math.round(e[2] / s * 100)} %.</div>
+    <div class="mut" style="margin-top:6px">${turnosOn().length < 3 ? 'No incluye los turnos que no has activado (desayuno, comida o cena), así que no es la ingesta total del día. ' : ''}${NUT_AVISO}</div></div>`;
+}
+
+// ---------- aviso breve ----------
+let tt; const toastEl = document.createElement('div'); toastEl.id = 'toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl);
+function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 3200); }
+
+// ---------- compartir la lista ----------
+function textoLista() {
+  const L = lista(), pend = S.sharePend, lines = ['MenuCelia · Lista de la compra sin gluten'];
+  const porP = {};
+  for (const id of Object.keys(L)) if (!(pend && S.checks[id])) (porP[D.ing[id].p] = porP[D.ing[id].p] || []).push(id);
+  let n = 0, total = 0;
+  for (const p of D.pasillos) {
+    if (!porP[p]) continue;
+    lines.push('', p.toUpperCase());
+    for (const id of porP[p].sort((a, b) => D.ing[a].n.localeCompare(D.ing[b].n, 'es'))) {
+      const g = D.ing[id]; n++; total += ingCost(id, L[id]);
+      lines.push(`• ${g.n} — ${fmtQ(id, L[id])}${g.t === 'envasado' ? ' (comprobar etiqueta sin gluten)' : g.t === 'especial' ? ' (solo con certificado sin gluten)' : ''}`);
+    }
+  }
+  if (!n) return '';
+  lines.splice(1, 0, `${n} productos · unos ${eur(total)}`);
+  lines.push('', 'Comprueba siempre la etiqueta: espiga barrada o mención «sin gluten».', WEB);
+  return lines.join('\n');
+}
+async function copiar(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch {
+    const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); return ok;
+  }
+}
+async function compartir(how) {
+  const t = textoLista(); if (!t) return toast(S.sharePend ? 'No queda nada por comprar: todo está marcado.' : 'La lista está vacía.');
+  if (how === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(t), '_blank', 'noopener');
+  else if (how === 'mail') {
+    const asunto = encodeURIComponent('Lista de la compra sin gluten (MenuCelia)'), cuerpo = encodeURIComponent(t);
+    if (cuerpo.length > 1800) { // muchos clientes de correo cortan los enlaces largos
+      const ok = await copiar(t); toast(ok ? 'Lista larga: la he copiado, pégala en el correo.' : 'Lista larga: usa «Copiar» y pégala en el correo.');
+      location.href = `mailto:?subject=${asunto}&body=${encodeURIComponent('(Pega aquí la lista de la compra)')}`;
+    } else location.href = `mailto:?subject=${asunto}&body=${cuerpo}`;
+  }
+  else if (how === 'copy') toast((await copiar(t)) ? 'Lista copiada.' : 'No se pudo copiar.');
+  else if (how === 'share') { try { await navigator.share({ title: 'Lista de la compra sin gluten', text: t }); } catch {} }
+}
+
 // ---------- vistas ----------
 function vPlan() {
   const chip = (txt, on, attr) => `<button class="chip" aria-pressed="${on}" ${attr}>${esc(txt)}</button>`;
+  const on = turnosOn(), raciones = on.reduce((s, t) => s + persFor(t), 0) * S.dias;
   return `
   <div class="safe"><b>Todas las recetas están pensadas sin gluten.</b> Aun así, cada producto envasado aparece en la compra con aviso para comprobar la etiqueta.</div>
   <div class="grid">
-    <section class="card"><h2>Comensales</h2><div class="step"><button data-a="pers-" aria-label="Restar">−</button><output>${S.pers}</output><button data-a="pers+" aria-label="Sumar">+</button></div>
+    <section class="card"><h2>Comensales</h2><div class="mut">Para todos los turnos</div><div class="step"><button data-a="pers-" aria-label="Restar">−</button><output>${S.pers}</output><button data-a="pers+" aria-label="Sumar">+</button></div>
+      <h3 style="margin-top:14px">O ajusta por turno</h3>
+      ${on.map(t => `<div class="rowt"><span>${cap(t)}</span><span class="step"><button data-a="persT-" data-v="${t}" aria-label="Restar en ${t}">−</button><output>${persFor(t)}</output><button data-a="persT+" data-v="${t}" aria-label="Sumar en ${t}">+</button></span></div>`).join('')}
       <div class="chips">${chip('Hay no celíacos en casa', S.mixto, 'data-a="mixto"')}</div>
       <div class="mut" style="margin-top:6px">Activa el aviso de contaminación cruzada en cada receta.</div></section>
-    <section class="card"><h2>Presupuesto</h2><div class="mut">${eur(S.presu / Math.max(1, S.pers * S.dias * Math.max(1, turnosOn().length)))} por ración aprox.</div>
+    <section class="card"><h2>Presupuesto</h2><div class="mut">${eur(S.presu / Math.max(1, raciones))} por ración aprox.</div>
       <p style="margin:8px 0"><input type="number" id="presu" min="10" max="500" value="${S.presu}" aria-label="Presupuesto en euros"> €</p>
       <input type="range" id="presur" min="10" max="300" step="5" value="${S.presu}" aria-label="Ajustar presupuesto"></section>
     <section class="card"><h2>Días y turnos</h2><div class="step"><button data-a="dias-" aria-label="Menos días">−</button><output>${S.dias} d</output><button data-a="dias+" aria-label="Más días">+</button></div>
-      <div class="chips">${TURNOS.map(t => chip(t[0].toUpperCase() + t.slice(1) + 's', S.turnos[t], `data-a="turno" data-v="${t}"`)).join('')}</div></section>
+      <div class="chips">${TURNOS.map(t => chip(cap(t) + 's', S.turnos[t], `data-a="turno" data-v="${t}"`)).join('')}</div></section>
     <section class="card"><h2>Estilo de cocina</h2><div class="chips">${Object.entries(D.estilos).map(([k, v]) => chip(v, S.estilos.includes(k), `data-a="estilo" data-v="${k}"`)).join('')}</div>
       <h3 style="margin-top:14px">Evitar además</h3><div class="chips">${Object.entries(D.evitar).map(([k, v]) => chip(v, S.evitar.includes(k), `data-a="evitar" data-v="${k}"`)).join('')}</div></section>
     <section class="card" style="grid-column:1/-1"><h2>Tus supermercados</h2><div class="mut">Te diremos qué productos sin gluten especiales se citan en cada cadena y cuáles tendrás que buscar.</div>
       <div class="chips">${Object.entries(D.supers).map(([k, v]) => chip(v.n, S.supers.includes(k), `data-a="super" data-v="${k}"`)).join('')}</div></section>
+    ${S.excl.length ? `<section class="card" style="grid-column:1/-1"><h2>Platos que no quieres ver</h2><div class="mut">Toca uno para recuperarlo.</div>
+      <div class="chips">${S.excl.map(id => R(id) ? chip('↩ ' + R(id).n, false, `data-a="unexcl" data-v="${id}"`) : '').join('')}</div></section>` : ''}
   </div>
   <button class="cta" data-a="gen">Generar menú y lista de la compra</button>`;
 }
 function vMenu() {
   if (!S.plan.length) return `<div class="card empty">Aún no hay menú.<br>Ve a <b>Planificar</b> y pulsa «Generar».</div>`;
   const tot = planCost(), over = tot > S.presu;
-  let h = `<div class="card"><h2>${eur(tot)} <span class="mut">de ${eur(S.presu)}</span></h2><div class="${over ? 'over' : 'mut'}">${over ? 'Se pasa del presupuesto con las recetas disponibles: sube el presupuesto o reduce días.' : 'Dentro de presupuesto (precios orientativos).'}</div></div>`;
+  let h = `<div class="card"><h2>${eur(tot)} <span class="mut">de ${eur(S.presu)}</span></h2><div class="${over ? 'over' : 'mut'}">${over ? 'Se pasa del presupuesto con las recetas disponibles: sube el presupuesto o reduce días.' : 'Dentro de presupuesto (precios orientativos).'}</div>
+    <div class="mut" style="margin-top:6px">¿No te convence algo? En cada plato: <b>Otro</b> (al azar), <b>Elegir</b> (tú decides), <b>No me gusta</b> (no vuelve a salir) o <b>Quitar</b>.</div>
+    <button class="mini" style="margin-top:10px" data-a="gen">Regenerar todo el menú</button></div>`;
+  h += nutResumen();
   if (S.mixto) h += `<div class="warn"><b>Hogar mixto:</b> cocina primero lo sin gluten, usa tabla, tostadora y colador propios, y no compartas mantequilla, mermelada o untables que hayan tocado pan.</div>`;
   for (let d = 0; d < S.dias; d++) {
     const ms = S.plan.map((m, i) => ({ ...m, i })).filter(m => m.d === d);
     if (!ms.length) continue;
     h += `<section class="card day"><h3><span>${DIAS[d % 7]}${S.dias > 7 ? ' ' + (Math.floor(d / 7) + 1) : ''}</span></h3>` + ms.map(m => {
-      const r = R(m.rid);
-      return `<div class="meal"><div class="top"><div class="nm"><span class="tag">${m.t}</span><br>${esc(r.n)}</div><div class="pr">${r.min} min<br>${eur(recCost(r, S.pers))}</div><button class="mini" data-a="swap" data-v="${m.i}">Cambiar</button></div>
+      if (!m.rid) return `<div class="meal"><div class="top"><div class="nm"><span class="tag">${m.t}</span><br><span class="mut">Fuera de plan (comes fuera, sobras…)</span></div></div>
+        <div class="btnrow"><button class="mini" data-a="otro" data-v="${m.i}">Poner un plato</button><button class="mini" data-a="elegir" data-v="${m.i}">Elegir</button></div>${pickOpen === m.i ? picker(m) : ''}</div>`;
+      const r = R(m.rid), p = persFor(m.t);
+      return `<div class="meal"><div class="top"><div class="nm"><span class="tag">${m.t} · ${p} pers.</span><br>${esc(r.n)}</div><div class="pr">${r.min} min<br>${eur(recCost(r, p))}</div></div>
+      <div class="btnrow"><button class="mini" data-a="otro" data-v="${m.i}">Otro</button><button class="mini" data-a="elegir" data-v="${m.i}" aria-expanded="${pickOpen === m.i}">Elegir</button><button class="mini" data-a="nome" data-v="${m.i}">No me gusta</button><button class="mini" data-a="quitar" data-v="${m.i}">Quitar</button></div>
+      ${pickOpen === m.i ? picker(m) : ''}
       <details><summary>Ingredientes y pasos</summary>
-        <ul>${Object.entries(r.i).map(([id, q]) => `<li>${esc(D.ing[id].n)} — ${fmtQ(id, q * S.pers)}${D.ing[id].t !== 'natural' ? badge(D.ing[id].t) : ''}</li>`).join('')}</ul>
-        <ol>${r.p.map(p => `<li>${esc(p)}</li>`).join('')}</ol>
+        <ul>${Object.entries(r.i).map(([id, q]) => `<li>${esc(D.ing[id].n)} — ${fmtQ(id, q * p)}${D.ing[id].t !== 'natural' ? badge(D.ing[id].t) : ''}</li>`).join('')}</ul>
+        <ol>${r.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
+        ${nutTabla(nutRec(r), 'Nutrición por persona')}
         ${S.mixto ? `<div class="cross"><b>Contaminación cruzada:</b> ${esc(r.c || defaultCross(r))}</div>` : ''}
       </details></div>`;
-    }).join('') + `</section>`;
+    }).join('') + (ms.some(m => m.rid) ? `<div class="daynut">${nutTabla(sumN(ms.filter(m => m.rid).map(m => nutRec(R(m.rid)))), 'Total del día por persona (lo planificado)')}</div>` : '') + `</section>`;
   }
   return h;
 }
+function picker(m) {
+  const lista = D.recetas.filter(r => r.t === m.t && allowed(r) && !S.excl.includes(r.id)).sort((a, b) => a.n.localeCompare(b.n, 'es'));
+  return `<div class="picker" role="group" aria-label="Elegir plato de ${m.t}">${lista.map(r => `<button class="opt ${r.id === m.rid ? 'cur' : ''}" data-a="set" data-v="${m.i}" data-r="${r.id}"><span>${esc(r.n)}</span><span class="mut">${r.min} min · ${eur(recCost(r, persFor(m.t)))}</span></button>`).join('') || '<div class="mut">No hay platos disponibles con tus exclusiones.</div>'}</div>`;
+}
 function vCompra() {
-  if (!S.plan.length) return `<div class="card empty">La lista aparece cuando generes el menú.</div>`;
+  if (!activos().length) return `<div class="card empty">La lista aparece cuando generes el menú.</div>`;
   const L = lista(), porP = {};
   for (const id of Object.keys(L)) (porP[D.ing[id].p] = porP[D.ing[id].p] || []).push(id);
   const sel = S.supers.filter(k => D.supers[k]);
@@ -202,7 +305,9 @@ function vCompra() {
     return `<span class="nota"><b>Dónde:</b> ${ok.length ? 'citado en ' + esc(ok.join(', ')) : 'no confirmado en tus supermercados: busca el filtro «sin gluten» o la sección de dietética'}</span>`;
   };
   const especiales = Object.keys(L).filter(id => D.ing[id].t === 'especial');
-  let total = 0, h = '';
+  let total = 0, h = `<div class="card"><h2>Compartir la lista</h2><div class="mut">Envíala por WhatsApp o correo, o cópiala. No lleva ningún dato personal.</div>
+    <div class="chips" style="margin-bottom:6px">${`<button class="chip" aria-pressed="${S.sharePend}" data-a="sharePend">Solo lo que falta por marcar</button>`}</div>
+    <div class="btnrow share"><button class="mini wa" data-a="wa">WhatsApp</button><button class="mini" data-a="mail">Correo</button><button class="mini" data-a="copy">Copiar</button>${navigator.share ? '<button class="mini" data-a="share">Compartir…</button>' : ''}</div></div>`;
   if (sel.length) h += `<div class="card"><h2>Dónde comprarlo</h2>` + sel.map(k => { const s = D.supers[k]; return `<div style="margin-top:10px"><b>${esc(s.n)}</b> <span class="badge b-nat">Gama ${s.gama}</span><span class="nota">${esc(s.nota)}</span></div>`; }).join('') +
     (especiales.length ? `<div class="mut" style="margin-top:12px">Esta compra incluye ${especiales.length} producto${especiales.length > 1 ? 's' : ''} especial${especiales.length > 1 ? 'es' : ''} sin gluten. Suelen costar más: la OCU calculó una cesta sin gluten alrededor de un 10 % más cara.</div>` : '') + `</div>`;
   h += `<div class="warn"><b>Antes de comprar:</b> los productos marcados «Comprobar etiqueta» o «Solo certificado sin gluten» deben llevar la indicación sin gluten o la espiga barrada. La fórmula cambia: mira siempre el envase.</div><div class="card">`;
@@ -218,29 +323,39 @@ function vCompra() {
 }
 function render() {
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.v === S.view));
-  $('#sum').textContent = S.plan.length ? `${S.pers} pers. · ${eur(planCost())} / ${eur(S.presu)}` : '';
+  $('#sum').textContent = S.plan.length ? `${eur(planCost())} / ${eur(S.presu)}` : '';
   $('#app').innerHTML = S.view === 'plan' ? vPlan() : S.view === 'menu' ? vMenu() : vCompra();
   const n = $('#presu'), rg = $('#presur');
   if (n) { n.oninput = () => { S.presu = Math.max(10, +n.value || 10); if (rg) rg.value = S.presu; save(); }; rg.oninput = () => { S.presu = +rg.value; n.value = S.presu; save(); }; }
 }
 document.addEventListener('click', e => {
-  const nb = e.target.closest('nav button'); if (nb) { S.view = nb.dataset.v; save(); render(); scrollTo(0, 0); return; }
+  const nb = e.target.closest('nav button'); if (nb) { S.view = nb.dataset.v; pickOpen = null; save(); render(); scrollTo(0, 0); return; }
   const b = e.target.closest('[data-a]'); if (!b || b.type === 'checkbox') return;
   const a = b.dataset.a, v = b.dataset.v, tog = (arr, x) => arr.includes(x) ? arr.filter(y => y !== x) : [...arr, x];
-  if (a === 'pers-') S.pers = Math.max(1, S.pers - 1); else if (a === 'pers+') S.pers = Math.min(12, S.pers + 1);
+  if (a === 'pers-') { S.pers = Math.max(1, S.pers - 1); S.persT = {}; } else if (a === 'pers+') { S.pers = Math.min(12, S.pers + 1); S.persT = {}; }
+  else if (a === 'persT-') S.persT = { ...S.persT, [v]: clamp(persFor(v) - 1, 1, 12) }; else if (a === 'persT+') S.persT = { ...S.persT, [v]: clamp(persFor(v) + 1, 1, 12) };
   else if (a === 'dias-') S.dias = Math.max(1, S.dias - 1); else if (a === 'dias+') S.dias = Math.min(14, S.dias + 1);
   else if (a === 'mixto') S.mixto = !S.mixto;
   else if (a === 'turno') { const n = { ...S.turnos, [v]: !S.turnos[v] }; if (TURNOS.some(t => n[t])) S.turnos = n; }
   else if (a === 'estilo') S.estilos = tog(S.estilos, v);
   else if (a === 'evitar') S.evitar = tog(S.evitar, v);
   else if (a === 'super') S.supers = tog(S.supers, v);
+  else if (a === 'unexcl') S.excl = S.excl.filter(x => x !== v);
+  else if (a === 'sharePend') S.sharePend = !S.sharePend;
   else if (a === 'gen') return generar();
-  else if (a === 'swap') return cambiar(+v);
+  else if (a === 'otro') return otro(+v);
+  else if (a === 'nome') return descartar(+v);
+  else if (a === 'elegir') { pickOpen = pickOpen === +v ? null : +v; render(); return; }
+  else if (a === 'set') { S.plan[+v].rid = b.dataset.r; pickOpen = null; }
+  else if (a === 'quitar') { S.plan[+v].rid = null; pickOpen = null; }
+  else if (['wa', 'mail', 'copy', 'share'].includes(a)) return compartir(a);
   save(); render();
 });
 document.addEventListener('change', e => { const c = e.target.closest('[data-a=chk]'); if (c) { S.checks[c.dataset.v] = c.checked; save(); c.closest('.item').classList.toggle('done', c.checked); } });
 const paintTema = () => { const d = document.documentElement.dataset.theme === 'dark'; $('#tema').textContent = d ? '☀ Claro' : '☾ Oscuro'; document.querySelector('meta[name=theme-color]').content = d ? '#080d19' : '#14213d'; };
 $('#tema').onclick = () => { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('mc_theme', n); } catch {} paintTema(); };
+// planes guardados antes de esta versión: huecos sin id válido se descartan
+S.plan = (S.plan || []).filter(m => m && (m.rid === null || R(m.rid)));
 paintTema();
 render();
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});

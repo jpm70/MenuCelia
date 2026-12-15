@@ -256,6 +256,8 @@ const MC_DATA = (() => {
       nota: 'Cita pan de molde, baguettes, pan de hamburguesa y preparados para hacer pan; además marcas especializadas como Schär y Panceliac.' },
     dia: { n: 'Dia', gama: 'media', conf: ['pansg', 'pastasg'],
       nota: 'Más de 300 referencias sin gluten según noticias de 2025, con gama propia «DIA Sin Gluten» (unas 30 específicas: panes especiales, pasta y bollería) y modo «sin gluten» en su súper online. Fechas de alguna fuente sin verificar.' },
+    consum: { n: 'Consum', gama: 'por confirmar', conf: [],
+      nota: 'Solo una fuente de 2026 cita referencias certificadas sin gluten en varias categorías (incluida cerveza) y un refuerzo de su sección sin gluten, en tienda y online. No encontré cifras, productos de pan o pasta ni si tiene filtro «sin gluten»: compruébalo en su web o en tienda.' },
     lidl: { n: 'Lidl', gama: 'limitada', conf: [],
       nota: 'No encontré datos fiables de su gama sin gluten. Solo consta una panificadora para hacer pan sin gluten en casa. Comprueba en tienda o en su web; no la des por completa.' }
   };
@@ -268,8 +270,33 @@ const MC_DATA = (() => {
     { t: 'Eroski · Nota de prensa de julio de 2026 sobre su gama sin gluten', u: 'https://corporativo.eroski.es/wp-content/uploads/20260710_NP_EROSKI-Gluten-Free.pdf' },
     { t: 'Eroski · Pan de molde con cereales sin gluten Schär', u: 'https://supermercado.eroski.es/en/productdetail/17905886-producto/' },
     { t: 'ESM Magazine · DIA lanza su modo «sin gluten» online', u: 'https://www.esmmagazine.com/technology/dia-rolls-out-online-gluten-free-mode-as-offer-surpasses-1000-skus-321775' },
+    { t: 'L\'Express · ¿Dónde comprar comida sin gluten en 2026? (cita a Consum)', u: 'https://lexpress-franchise.com/es/ultimas-noticias/donde-comprar-comida-sin-gluten-supermercados/' },
     { t: 'El Corte Inglés · Sin gluten para todos', u: 'https://www.elcorteingles.es/aptc/sin-gluten-para-todos/' }
   ];
-  return { ing, recetas, estilos, evitar, supers, fuentes, pasillos: Object.values(P) };
+  // Valores nutricionales MEDIOS y ORIENTATIVOS por 100 g (o por 100 ml en líquidos), producto crudo/tal cual se compra:
+  // [kcal, proteínas g, hidratos g, grasas g, fibra g]. Fuente: valores medios de tablas de composición (tipo BEDCA/USDA);
+  // varían por marca y variedad. Revisa la etiqueta de los envasados.
+  const nut = {
+    tomate: [18, .9, 3.9, .2, 1.2], cebolla: [40, 1.1, 9, .1, 1.7], ajo: [149, 6.4, 33, .5, 2.1], pimiento: [31, 1, 6, .3, 2.1],
+    calabacin: [17, 1.2, 3.1, .3, 1], zanahoria: [41, .9, 10, .2, 2.8], patata: [77, 2, 17, .1, 2.2], lechuga: [15, 1.4, 2.9, .2, 1.3],
+    espinacas: [23, 2.9, 3.6, .4, 2.2], champi: [22, 3.1, 3.3, .3, 1], berenjena: [25, 1, 6, .2, 3], calabaza: [26, 1, 6.5, .1, .5],
+    brocoli: [34, 2.8, 7, .4, 2.6], pepino: [15, .7, 3.6, .1, .5], limon: [29, 1.1, 9.3, .3, 2.8], aguacate: [160, 2, 8.5, 14.7, 6.7],
+    platano: [89, 1.1, 23, .3, 2.6], manzana: [52, .3, 14, .2, 2.4], fresas: [32, .7, 7.7, .3, 2], naranja: [47, .9, 12, .1, 2.4],
+    pera: [57, .4, 15, .1, 3.1], puerro: [61, 1.5, 14, .3, 1.8], judias: [31, 1.8, 7, .1, 2.7], boniato: [86, 1.6, 20, .1, 3],
+    guisantes: [81, 5.4, 14, .4, 5.7], pechuga: [120, 22.5, 0, 2.6, 0], muslo: [160, 19, 0, 9, 0], ternera: [175, 20, 0, 10, 0],
+    lomo: [143, 21, 0, 6, 0], merluza: [80, 17, 0, 1.5, 0], salmon: [208, 20, 0, 13, 0], atun: [116, 26, 0, 1, 0],
+    pavo: [105, 23, 0, 1.5, 0], ternerag: [150, 21, 0, 7, 0], bacalao: [82, 18, 0, .7, 0], dorada: [100, 19, 0, 2.5, 0],
+    sardinas: [200, 24, 0, 11, 0], huevo: [143, 12.6, .7, 9.5, 0], leche: [46, 3.3, 4.8, 1.6, 0], yogur: [61, 3.5, 4.7, 3.3, 0],
+    quesofresco: [175, 11, 3, 13, 0], quesorallado: [330, 24, 1.5, 25, 0], mozzarella: [280, 18, 2, 22, 0], quesocurado: [400, 25, 1, 33, 0],
+    arroz: [350, 7, 78, .6, 1.3], lentejas: [352, 25, 60, 1.1, 11], garbanzos: [120, 7, 17, 2.5, 5], quinoa: [368, 14, 64, 6, 7],
+    harinamaiz: [360, 7, 77, 3, 7], tomatefrito: [80, 1.5, 10, 4, 1.5], tomatetriturado: [32, 1.5, 5.5, .3, 1.5],
+    aceite: [813, 0, 0, 92, 0], caldo: [5, .5, .5, .2, 0], tamari: [60, 10, 5.6, .1, 0],
+    pastasg: [355, 7, 77, 1.5, 3], pansg: [250, 3, 47, 4.5, 4], avenasg: [370, 13, 60, 7, 10], harinasg: [350, 4, 80, 1.5, 3],
+    tortitas: [385, 8, 81, 3, 3], tortillamaiz: [218, 5.7, 44, 2.8, 4.5], cacao: [228, 20, 58, 14, 33], miel: [304, .3, 82, 0, .2],
+    nueces: [654, 15, 14, 65, 6.7], mermelada: [250, .5, 62, .1, 1], jamon: [110, 18, 1.5, 4, 0], chorizo: [450, 24, 2, 38, 0],
+    polenta: [350, 8, 76, 1.5, 3], chia: [486, 17, 42, 31, 34], almendras: [579, 21, 22, 50, 12], alubias: [100, 7, 15, .5, 5]
+  };
+  const gud = { lechuga: 250, aguacate: 140, huevo: 55, yogur: 125, atun: 80, sardinas: 80 }; // gramos por unidad
+  return { ing, recetas, estilos, evitar, supers, fuentes, nut, gud, pasillos: Object.values(P) };
 })();
 if (typeof module !== 'undefined') module.exports = MC_DATA;
