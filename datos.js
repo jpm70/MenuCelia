@@ -341,15 +341,21 @@ const MC_DATA = (() => {
   // Supermercados. 'conf' = productos especiales que las fuentes consultadas citan expresamente en esa cadena.
   // Lo que no está en 'conf' NO significa que no exista: significa «no confirmado, búscalo con el filtro sin gluten».
   // Información de prensa y estudios (2019-2026): las gamas cambian, comprueba siempre en tienda o web.
+  const ico = { tomate:'🍅', cebolla:'🧅', ajo:'🧄', pimiento:'🫑', calabacin:'🥒', zanahoria:'🥕', patata:'🥔', lechuga:'🥬', espinacas:'🥬', champi:'🍄', berenjena:'🍆', calabaza:'🎃', brocoli:'🥦', pepino:'🥒', limon:'🍋', aguacate:'🥑', platano:'🍌', manzana:'🍎', fresas:'🍓',
+    pechuga:'🍗', muslo:'🍗', ternera:'🥩', lomo:'🥩', merluza:'🐟', salmon:'🐟', atun:'🐟', huevo:'🥚', leche:'🥛', yogur:'🥛', quesofresco:'🧀', quesorallado:'🧀', mozzarella:'🧀', arroz:'🍚', lentejas:'🫘', garbanzos:'🫘', quinoa:'🌾', harinamaiz:'🌽', tomatefrito:'🍅', tomatetriturado:'🍅', aceite:'🫒', caldo:'🍲', tamari:'🫙',
+    pastasg:'🍝', pansg:'🍞', avenasg:'🥣', harinasg:'🌾', tortitas:'🍘', tortillamaiz:'🌮', cacao:'🍫', miel:'🍯', nueces:'🌰', mermelada:'🍓', jamon:'🥓', chorizo:'🌭', naranja:'🍊', pera:'🍐', puerro:'🥬', judias:'🫛', boniato:'🍠', guisantes:'🫛', pavo:'🍗', ternerag:'🥩', bacalao:'🐟', dorada:'🐟', sardinas:'🐟', alubias:'🫘',
+    polenta:'🌽', chia:'🌱', almendras:'🌰', quesocurado:'🧀', coliflor:'🥦', repollo:'🥬', kiwi:'🥝', melon:'🍈', esparragos:'🌿', alcachofas:'🌿', costilla:'🍖', maiz:'🌽' };
+  // Texto de búsqueda en los súper online (para ver fotos reales de los productos)
+  const busca = { pansg:'pan sin gluten', pastasg:'pasta sin gluten', harinasg:'harina sin gluten', harinamaiz:'harina de maíz sin gluten', avenasg:'avena sin gluten', tamari:'tamari' };
   const supers = {
     mercadona: { n: 'Mercadona', gama: 'amplia', conf: ['pansg', 'pastasg', 'harinasg', 'harinamaiz'],
       nota: 'Marca Hacendado, con más de 1.300 productos aptos según la prensa. Cita pan envasado al vacío, pasta, harina de maíz precocida, harina de garbanzo y bases de pizza.' },
     carrefour: { n: 'Carrefour', gama: 'amplia', conf: ['pansg'],
       nota: 'Más de 800 productos para celíacos según su nota de 2020 (cifra posiblemente cambiada). Marca propia «No Gluten» con la Espiga Barrada, baguette sin gluten y pasta fresca al huevo en neveras. Pasta seca y harinas: no confirmadas, usa el filtro sin gluten de su súper online.' },
-    eroski: { n: 'Eroski', gama: 'amplia', conf: ['pansg'],
-      nota: '656 referencias de marca propia aptas (32 de su marca «Sin Gluten» y 624 con pictograma), según su nota de julio de 2026. Vende pan de molde sin gluten de Schär. Pasta y harinas: no confirmadas, filtra por «sin gluten» en su súper online.' },
-    alcampo: { n: 'Alcampo', gama: 'amplia', conf: ['pansg'],
-      nota: 'Sección «Sin gluten / Apto celíacos» online. Su marca Auchan figura con pan de molde y pan rallado sin gluten (fuente colaborativa, compruébalo). OJO: sus biscotes y tostadas llevan trigo. Pasta y harinas: no confirmadas.' },
+    eroski: { n: 'Eroski', url: 'https://supermercado.eroski.es/es/search/results/?q=', gama: 'amplia', conf: ['pansg', 'pastasg', 'harinasg', 'avenasg'],
+      nota: '656 referencias de marca propia aptas, según su nota de julio de 2026. Comprobado en su súper online el 15/12/2026: pan de molde, bocadillo y rallado sin gluten de marca Eroski y de Schär; pasta (Gallo, De Cecco); mix de harina de repostería Eroski y harinas de Schär y Gallo; y copos de avena sin gluten de Eroski. Tamari: no lo encontré marcado sin gluten (solo uno de Veritas).' },
+    alcampo: { n: 'Alcampo', url: 'https://www.compraonline.alcampo.es/search?q=', gama: 'amplia', conf: ['pansg', 'pastasg', 'harinasg', 'harinamaiz', 'avenasg'],
+      nota: 'Comprobado en su súper online el 15/12/2026: pan de molde y baguette sin gluten (Schär, Sinblat), pasta sin gluten (Gallo, Sam Mills y marca Alcampo), harinas (Gallo, Schär, harina de maíz sin gluten de marca Alcampo) y copos de avena sin gluten (Ecocesta, Bauckhof). Tamari: no lo tienen. OJO: sus biscotes y tostadas llevan trigo.' },
     eci: { n: 'El Corte Inglés / Hipercor', gama: 'amplia', conf: ['pansg', 'harinasg'],
       nota: 'Cita pan de molde, baguettes, pan de hamburguesa y preparados para hacer pan; además marcas especializadas como Schär y Panceliac.' },
     dia: { n: 'Dia', gama: 'media', conf: ['pansg', 'pastasg'],
@@ -403,6 +409,6 @@ const MC_DATA = (() => {
     esparragos: [20, 2.2, 3.9, .1, 2.1], alcachofas: [47, 3.3, 10.5, .2, 5.4], costilla: [170, 9.5, 0, 14, 0], maiz: [67, 2.3, 14.3, 1.2, 2]
   };
   const gud = { lechuga: 250, aguacate: 140, huevo: 55, yogur: 125, atun: 80, sardinas: 80 }; // gramos por unidad
-  return { ing, recetas, estilos, evitar, sobrasOk, supers, fuentes, nut, gud, pasillos: Object.values(P) };
+  return { ing, recetas, estilos, evitar, sobrasOk, ico, busca, supers, fuentes, nut, gud, pasillos: Object.values(P) };
 })();
 if (typeof module !== 'undefined') module.exports = MC_DATA;

@@ -92,6 +92,8 @@ details ul,details ol{margin:6px 0 6px 18px;padding:0;font-size:14px}
 .item input{width:22px;height:22px;margin-top:2px;accent-color:var(--ok)}
 .item.done .nm{text-decoration:line-through;opacity:.5}
 .item .nm{flex:1}
+.ico{font-size:26px;line-height:1;width:34px;text-align:center;flex:none;margin-top:-1px}
+.item a.ver{font-size:.85em}
 .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:middle}
 .b-nat{background:#e8f6ef;color:#0f5a3a}
 .b-env{background:#fff4e5;color:#9a4a00}
@@ -365,7 +367,8 @@ function vCompra() {
   const dondeItem = id => { // dónde se cita un producto especial
     if (D.ing[id].t !== 'especial') return '';
     const ok = sel.filter(k => D.supers[k].conf.includes(id)).map(k => D.supers[k].n);
-    return `<span class="nota"><b>Dónde:</b> ${ok.length ? 'citado en ' + esc(ok.join(', ')) : 'no confirmado en tus supermercados: busca el filtro «sin gluten» o la sección de dietética'}</span>`;
+    const ver = D.busca[id] ? sel.filter(k => D.supers[k].url && D.supers[k].conf.includes(id)).map(k => `<a class="ver" href="${esc(D.supers[k].url + encodeURIComponent(D.busca[id]))}" target="_blank" rel="noopener noreferrer">ver productos y fotos en ${esc(D.supers[k].n)}</a>`).join(' · ') : '';
+    return `<span class="nota"><b>Dónde:</b> ${ok.length ? 'citado en ' + esc(ok.join(', ')) : 'no confirmado en tus supermercados: busca el filtro «sin gluten» o la sección de dietética'}</span>${ver ? `<span class="nota">${ver}</span>` : ''}`;
   };
   const especiales = Object.keys(L).filter(id => D.ing[id].t === 'especial');
   let total = 0, h = `<div class="card"><h2>Compartir la lista</h2><div class="mut">Envíala por WhatsApp o correo, o cópiala. No lleva ningún dato personal.</div>
@@ -378,10 +381,10 @@ function vCompra() {
     if (!porP[p]) continue;
     h += `<div class="aisle">${esc(p)}</div>` + porP[p].sort((a, b) => D.ing[a].n.localeCompare(D.ing[b].n, 'es')).map(id => {
       const g = D.ing[id], c = ingCost(id, L[id]); total += c;
-      return `<label class="item ${S.checks[id] ? 'done' : ''}"><input type="checkbox" data-a="chk" data-v="${id}" ${S.checks[id] ? 'checked' : ''}><span class="nm">${esc(g.n)}${badge(g.t)}<span class="nota">${fmtQ(id, L[id])} · ${eur(c)}${g.nota ? ' · ' + esc(g.nota) : ''}</span>${dondeItem(id)}</span><button class="mini" data-a="have" data-v="${id}">Lo tengo</button></label>`;
+      return `<label class="item ${S.checks[id] ? 'done' : ''}"><input type="checkbox" data-a="chk" data-v="${id}" ${S.checks[id] ? 'checked' : ''}><span class="ico" aria-hidden="true">${D.ico[id] || '🛒'}</span><span class="nm">${esc(g.n)}${badge(g.t)}<span class="nota">${fmtQ(id, L[id])} · ${eur(c)}${g.nota ? ' · ' + esc(g.nota) : ''}</span>${dondeItem(id)}</span><button class="mini" data-a="have" data-v="${id}">Lo tengo</button></label>`;
     }).join('');
   }
-  return h + `</div>${tengo.length ? `<div class="card"><h2>Ya en casa</h2><div class="mut">No cuentan en el total ni en la lista que compartes.</div><div class="chips">${tengo.map(id => `<button class="chip" aria-pressed="false" data-a="unhave" data-v="${id}">↩ ${esc(D.ing[id].n)}</button>`).join('')}</div></div>` : ''}<div class="card"><h2>Total estimado ${eur(total)}</h2><div class="mut">Precios orientativos; compra por envases, así que lo real puede variar.</div></div>
+  return h + `</div>${tengo.length ? `<div class="card"><h2>Ya en casa</h2><div class="mut">No cuentan en el total ni en la lista que compartes.</div><div class="chips">${tengo.map(id => `<button class="chip" aria-pressed="false" data-a="unhave" data-v="${id}">↩ ${D.ico[id] || ''} ${esc(D.ing[id].n)}</button>`).join('')}</div></div>` : ''}<div class="card"><h2>Total estimado ${eur(total)}</h2><div class="mut">Precios orientativos; compra por envases, así que lo real puede variar.</div></div>
   <div class="card mut"><b>Fuentes sobre supermercados</b> (prensa y estudios entre 2019 y 2026; las gamas cambian):<ul style="margin:6px 0 0 18px;padding:0">${D.fuentes.map(f => `<li><a href="${esc(f.u)}" target="_blank" rel="noopener noreferrer">${esc(f.t)}</a></li>`).join('')}</ul></div>`;
 }
 function render() {
