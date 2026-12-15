@@ -1,5 +1,5 @@
 // MenuCelia · service worker. Sube VERSION cada vez que cambies index.html o datos.js.
-const VERSION = 'menucelia-v4';
+const VERSION = 'menucelia-v5';
 const SHELL = ['./', 'index.html', 'datos.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 

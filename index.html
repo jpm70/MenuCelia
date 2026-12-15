@@ -36,6 +36,19 @@ table.nut caption{text-align:left;font-weight:700;font-size:12.5px;color:var(--i
 table.nut th,table.nut td{border:1px solid var(--line);padding:5px 6px;text-align:center}
 table.nut th{background:var(--bg);font-weight:600;font-size:12px}
 .daynut{border-top:1px solid var(--line);margin-top:6px}
+.item .mini{margin-left:auto;align-self:flex-start;white-space:nowrap}
+#printArea{display:none}
+@media print{
+  body{background:#fff!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block;color:#000;background:#fff;font:11pt/1.4 system-ui,sans-serif}
+  #printArea h1{font-size:18pt;margin:0 0 4px}#printArea h2{font-size:12pt;margin:14px 0 4px;border-bottom:1px solid #999}
+  #printArea table{width:100%;border-collapse:collapse;margin-top:8px}
+  #printArea th,#printArea td{border:1px solid #888;padding:7px;vertical-align:top;text-align:left}
+  #printArea th{background:#eee}
+  #printArea ul.chk{list-style:none;margin:0;padding:0;columns:2}#printArea ul.chk li{break-inside:avoid;padding:2px 0}
+  #printArea .peq{font-size:9pt;color:#444;margin-top:14px}
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{background:var(--head);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
@@ -108,7 +121,7 @@ footer{max-width:980px;margin:0 auto;padding:6px 16px 40px;font-size:12.5px;colo
 const D = MC_DATA, KEY = 'menucelia.v1', WEB = 'https://jpm70.github.io/MenuCelia/';
 const DIAS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 const TURNOS = ['desayuno','comida','cena'];
-const def = { pers: 2, persT: {}, presu: 70, dias: 7, turnos: { desayuno: false, comida: true, cena: true }, estilos: ['equilibrado'], evitar: [], excl: [], supers: ['mercadona'], mixto: false, plan: [], checks: {}, sharePend: false, view: 'plan' };
+const def = { pers: 2, persT: {}, presu: 70, dias: 7, turnos: { desayuno: false, comida: true, cena: true }, estilos: ['equilibrado'], evitar: [], excl: [], supers: ['mercadona'], mixto: false, plan: [], checks: {}, sharePend: false, have: {}, view: 'plan' };
 let S; try { S = Object.assign({}, def, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { S = { ...def }; }
 let pickOpen = null; // plato cuyo selector está abierto (no se guarda)
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -127,7 +140,25 @@ const styled = r => S.estilos.length === 0 || S.estilos.some(e => r.e.includes(e
 const turnosOn = () => TURNOS.filter(t => S.turnos[t]);
 const persFor = t => S.persT[t] || S.pers;           // comensales de ese turno
 const activos = () => S.plan.filter(m => m.rid);      // huecos con plato (los quitados no cuentan)
-const planCost = () => activos().reduce((s, m) => s + recCost(R(m.rid), persFor(m.t)), 0);
+const fac = (plan, i) => { const m = plan[i]; let f = persFor(m.t); if (m.dob && plan[i + 1]) f += persFor(plan[i + 1].t); return f; }; // raciones que se cocinan
+const costePlan = plan => plan.reduce((s, m, i) => m.rid && !m.sob ? s + recCost(R(m.rid), fac(plan, i)) : s, 0);
+const planCost = () => costePlan(S.plan);
+// Sobras: cocinar de más un plato (cena) para repetirlo en el hueco siguiente (comida del día siguiente).
+const puedeSobras = (plan, i) => { const m = plan[i], n = plan[i + 1]; return !!(m && n && m.rid && !m.sob && !m.dob && m.t !== 'desayuno' && n.t !== 'desayuno' && !n.sob && !n.dob && D.sobrasOk.includes(m.rid)); };
+const ligar = (plan, i) => { const m = plan[i], n = plan[i + 1]; m.dob = true; n.sob = true; n.rid = m.rid; };
+function desligar(i) { // deshace el vínculo de sobras que afecte a este hueco
+  const m = S.plan[i]; if (!m) return;
+  if (m.sob) { const o = S.plan[i - 1]; if (o) o.dob = false; m.sob = false; }
+  if (m.dob) { const n = S.plan[i + 1]; if (n) { n.sob = false; const p = pool(n.t).filter(r => r.id !== m.rid); n.rid = p.length ? pick(p).id : null; } m.dob = false; }
+}
+function aplicarSobras(plan) { // si aun así se pasa del presupuesto, repite los platos que más ahorran
+  for (let k = 0; k < 20 && costePlan(plan) > S.presu; k++) {
+    let best = null, mejor = 0;
+    plan.forEach((m, i) => { if (!puedeSobras(plan, i)) return; const n = plan[i + 1];
+      const ahorro = (n.rid ? recCost(R(n.rid), persFor(n.t)) : 0) - recCost(R(m.rid), persFor(n.t)); if (ahorro > mejor) { mejor = ahorro; best = i; } });
+    if (best === null) break; ligar(plan, best);
+  }
+}
 
 function pool(t) {
   const base = D.recetas.filter(r => r.t === t && allowed(r));
@@ -147,8 +178,7 @@ function generar() {
     const r = pick(cand); rec.push(r.id); if (rec.length > Math.min(4, p.length - 1)) rec.shift();
     plan.push({ d, t, rid: r.id });
   }
-  const coste = () => plan.reduce((s, m) => s + recCost(R(m.rid), persFor(m.t)), 0);
-  for (let k = 0; k < 300 && coste() > S.presu; k++) { // ajusta al presupuesto: abarata el plato más caro
+  for (let k = 0; k < 300 && costePlan(plan) > S.presu; k++) { // ajusta al presupuesto: abarata el plato más caro
     const orden = [...plan].sort((a, b) => recCost(R(b.rid), persFor(b.t)) - recCost(R(a.rid), persFor(a.t)));
     let hecho = false;
     for (const m of orden) {
@@ -158,9 +188,11 @@ function generar() {
     }
     if (!hecho) break;
   }
+  aplicarSobras(plan);
   S.plan = plan; S.checks = {}; S.view = 'menu'; pickOpen = null; save(); render();
 }
 function otro(i) { // otro plato al azar para ese hueco
+  desligar(i);
   const m = S.plan[i], p = pool(m.t).filter(r => r.id !== m.rid);
   if (!p.length) return toast('No hay más platos disponibles para ese turno.');
   m.rid = pick(p).id; pickOpen = null; save(); render();
@@ -171,7 +203,7 @@ function descartar(i) { // «no me gusta»: no vuelve a salir
 }
 function lista() {
   const acc = {};
-  for (const m of activos()) for (const [id, q] of Object.entries(R(m.rid).i)) acc[id] = (acc[id] || 0) + q * persFor(m.t);
+  S.plan.forEach((m, i) => { if (!m.rid || m.sob) return; const f = fac(S.plan, i); for (const [id, q] of Object.entries(R(m.rid).i)) acc[id] = (acc[id] || 0) + q * f; });
   return acc;
 }
 const fmtQ = (id, q) => { const g = D.ing[id]; if (g.u === 'ud') return (Math.ceil(q * 2) / 2).toString().replace('.', ',') + ' ud'; if (g.u === 'ml') return q >= 1000 ? (q / 1000).toFixed(2).replace('.', ',') + ' l' : Math.round(q) + ' ml'; return q >= 1000 ? (q / 1000).toFixed(2).replace('.', ',') + ' kg' : Math.round(q) + ' g'; };
@@ -197,11 +229,30 @@ function nutResumen() { // media por persona y día de lo planificado
 let tt; const toastEl = document.createElement('div'); toastEl.id = 'toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl);
 function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 3200); }
 
+// ---------- imprimir / guardar PDF ----------
+const printEl = document.createElement('div'); printEl.id = 'printArea'; document.body.appendChild(printEl);
+const imprimir = html => { printEl.innerHTML = html; setTimeout(() => window.print(), 60); };
+const AVISO_IMP = 'MenuCelia es una ayuda de planificación, no un consejo médico. Comprueba siempre la etiqueta: espiga barrada o mención «sin gluten». ' + WEB;
+function imprimirMenu() {
+  const on = turnosOn(); if (!activos().length) return toast('Aún no hay menú.');
+  const filas = [...Array(S.dias).keys()].map(d => `<tr><th>${DIAS[d % 7]}${S.dias > 7 ? ' ' + (Math.floor(d / 7) + 1) : ''}</th>${on.map(t => { const m = S.plan.find(x => x.d === d && x.t === t);
+    return `<td>${m && m.rid ? `${esc(R(m.rid).n)}${m.sob ? ' <em>(sobras)</em>' : ''}<br><small>${persFor(t)} pers. · ${R(m.rid).min} min</small>` : '—'}</td>`; }).join('')}</tr>`).join('');
+  imprimir(`<h1>MenuCelia · Menú sin gluten</h1><p>${S.dias} días · unos ${eur(planCost())} de compra${S.mixto ? ' · hogar mixto: cuidado con la contaminación cruzada' : ''}</p>
+    <table><thead><tr><th></th>${on.map(t => `<th>${cap(t)}</th>`).join('')}</tr></thead><tbody>${filas}</tbody></table><p class="peq">${esc(AVISO_IMP)}</p>`);
+}
+function imprimirCompra() {
+  const L = lista(), porP = {}; let n = 0;
+  for (const id of Object.keys(L)) if (!S.have[id]) { (porP[D.ing[id].p] = porP[D.ing[id].p] || []).push(id); n++; }
+  if (!n) return toast('La lista está vacía.');
+  const g = D.pasillos.filter(p => porP[p]).map(p => `<h2>${esc(p)}</h2><ul class="chk">${porP[p].sort((a, b) => D.ing[a].n.localeCompare(D.ing[b].n, 'es')).map(id => `<li>☐ ${esc(D.ing[id].n)} — ${fmtQ(id, L[id])}${D.ing[id].t === 'envasado' ? ' <em>(comprobar etiqueta)</em>' : D.ing[id].t === 'especial' ? ' <em>(solo certificado sin gluten)</em>' : ''}</li>`).join('')}</ul>`).join('');
+  imprimir(`<h1>MenuCelia · Lista de la compra sin gluten</h1>${g}<p class="peq">${esc(AVISO_IMP)}</p>`);
+}
+
 // ---------- compartir la lista ----------
 function textoLista() {
   const L = lista(), pend = S.sharePend, lines = ['MenuCelia · Lista de la compra sin gluten'];
   const porP = {};
-  for (const id of Object.keys(L)) if (!(pend && S.checks[id])) (porP[D.ing[id].p] = porP[D.ing[id].p] || []).push(id);
+  for (const id of Object.keys(L)) if (!S.have[id] && !(pend && S.checks[id])) (porP[D.ing[id].p] = porP[D.ing[id].p] || []).push(id);
   let n = 0, total = 0;
   for (const p of D.pasillos) {
     if (!porP[p]) continue;
@@ -237,11 +288,16 @@ async function compartir(how) {
 }
 
 // ---------- vistas ----------
+function avisoPocos() { // avisa si las exclusiones dejan pocos platos
+  const f = turnosOn().map(t => [t, D.recetas.filter(r => r.t === t && allowed(r) && !S.excl.includes(r.id)).length]).filter(([, n]) => n < 4);
+  return f.length ? `<div class="warn"><b>Pocos platos disponibles:</b> ${f.map(([t, n]) => `${t}: ${n}`).join(' · ')}. Con tus exclusiones se repetirán mucho o faltarán huecos; quita alguna exclusión o descartes.</div>` : '';
+}
 function vPlan() {
   const chip = (txt, on, attr) => `<button class="chip" aria-pressed="${on}" ${attr}>${esc(txt)}</button>`;
   const on = turnosOn(), raciones = on.reduce((s, t) => s + persFor(t), 0) * S.dias;
   return `
   <div class="safe"><b>Todas las recetas están pensadas sin gluten.</b> Aun así, cada producto envasado aparece en la compra con aviso para comprobar la etiqueta.</div>
+  ${avisoPocos()}
   <div class="grid">
     <section class="card"><h2>Comensales</h2><div class="mut">Para todos los turnos</div><div class="step"><button data-a="pers-" aria-label="Restar">−</button><output>${S.pers}</output><button data-a="pers+" aria-label="Sumar">+</button></div>
       <h3 style="margin-top:14px">O ajusta por turno</h3>
@@ -254,7 +310,8 @@ function vPlan() {
     <section class="card"><h2>Días y turnos</h2><div class="step"><button data-a="dias-" aria-label="Menos días">−</button><output>${S.dias} d</output><button data-a="dias+" aria-label="Más días">+</button></div>
       <div class="chips">${TURNOS.map(t => chip(cap(t) + 's', S.turnos[t], `data-a="turno" data-v="${t}"`)).join('')}</div></section>
     <section class="card"><h2>Estilo de cocina</h2><div class="chips">${Object.entries(D.estilos).map(([k, v]) => chip(v, S.estilos.includes(k), `data-a="estilo" data-v="${k}"`)).join('')}</div>
-      <h3 style="margin-top:14px">Evitar además</h3><div class="chips">${Object.entries(D.evitar).map(([k, v]) => chip(v, S.evitar.includes(k), `data-a="evitar" data-v="${k}"`)).join('')}</div></section>
+      <h3 style="margin-top:14px">Evitar además</h3><div class="chips">${chip('Vegetariano', S.evitar.includes('carne') && S.evitar.includes('pescado'), 'data-a="veg"')}${Object.entries(D.evitar).map(([k, v]) => chip(v, S.evitar.includes(k), `data-a="evitar" data-v="${k}"`)).join('')}</div>
+      <div class="mut" style="margin-top:8px">«Vegetariano» quita carne y pescado (también el caldo de pollo). «Lactosa» evita leche, yogur y quesos frescos; los curados llevan muy poca, pero consúltalo con tu médico.</div></section>
     <section class="card" style="grid-column:1/-1"><h2>Tus supermercados</h2><div class="mut">Te diremos qué productos sin gluten especiales se citan en cada cadena y cuáles tendrás que buscar.</div>
       <div class="chips">${Object.entries(D.supers).map(([k, v]) => chip(v.n, S.supers.includes(k), `data-a="super" data-v="${k}"`)).join('')}</div></section>
     ${S.excl.length ? `<section class="card" style="grid-column:1/-1"><h2>Platos que no quieres ver</h2><div class="mut">Toca uno para recuperarlo.</div>
@@ -267,7 +324,7 @@ function vMenu() {
   const tot = planCost(), over = tot > S.presu;
   let h = `<div class="card"><h2>${eur(tot)} <span class="mut">de ${eur(S.presu)}</span></h2><div class="${over ? 'over' : 'mut'}">${over ? 'Se pasa del presupuesto con las recetas disponibles: sube el presupuesto o reduce días.' : 'Dentro de presupuesto (precios orientativos).'}</div>
     <div class="mut" style="margin-top:6px">¿No te convence algo? En cada plato: <b>Otro</b> (al azar), <b>Elegir</b> (tú decides), <b>No me gusta</b> (no vuelve a salir) o <b>Quitar</b>.</div>
-    <button class="mini" style="margin-top:10px" data-a="gen">Regenerar todo el menú</button></div>`;
+    <button class="mini" style="margin-top:10px" data-a="gen">Regenerar todo el menú</button> <button class="mini" style="margin-top:10px" data-a="printMenu">Imprimir / guardar PDF</button></div>`;
   h += nutResumen();
   if (S.mixto) h += `<div class="warn"><b>Hogar mixto:</b> cocina primero lo sin gluten, usa tabla, tostadora y colador propios, y no compartas mantequilla, mermelada o untables que hayan tocado pan.</div>`;
   for (let d = 0; d < S.dias; d++) {
@@ -276,12 +333,17 @@ function vMenu() {
     h += `<section class="card day"><h3><span>${DIAS[d % 7]}${S.dias > 7 ? ' ' + (Math.floor(d / 7) + 1) : ''}</span></h3>` + ms.map(m => {
       if (!m.rid) return `<div class="meal"><div class="top"><div class="nm"><span class="tag">${m.t}</span><br><span class="mut">Fuera de plan (comes fuera, sobras…)</span></div></div>
         <div class="btnrow"><button class="mini" data-a="otro" data-v="${m.i}">Poner un plato</button><button class="mini" data-a="elegir" data-v="${m.i}">Elegir</button></div>${pickOpen === m.i ? picker(m) : ''}</div>`;
-      const r = R(m.rid), p = persFor(m.t);
-      return `<div class="meal"><div class="top"><div class="nm"><span class="tag">${m.t} · ${p} pers.</span><br>${esc(r.n)}</div><div class="pr">${r.min} min<br>${eur(recCost(r, p))}</div></div>
-      <div class="btnrow"><button class="mini" data-a="otro" data-v="${m.i}">Otro</button><button class="mini" data-a="elegir" data-v="${m.i}" aria-expanded="${pickOpen === m.i}">Elegir</button><button class="mini" data-a="nome" data-v="${m.i}">No me gusta</button><button class="mini" data-a="quitar" data-v="${m.i}">Quitar</button></div>
+      const r = R(m.rid), p = fac(S.plan, m.i), pe = persFor(m.t);
+      const etq = m.sob ? `${m.t} · sobras · ${pe} pers.` : m.dob ? `${m.t} · cocinas para 2 días` : `${m.t} · ${pe} pers.`;
+      const extra = m.sob ? '' : m.dob ? `<button class="mini" data-a="desligar" data-v="${m.i}">Sin sobras</button>` : puedeSobras(S.plan, m.i) ? `<button class="mini" data-a="sobras" data-v="${m.i}">Repetir mañana</button>` : '';
+      const botones = m.sob ? `<button class="mini" data-a="otro" data-v="${m.i}">Cocinar otro plato</button><button class="mini" data-a="elegir" data-v="${m.i}" aria-expanded="${pickOpen === m.i}">Elegir</button><button class="mini" data-a="quitar" data-v="${m.i}">Quitar</button>`
+        : `<button class="mini" data-a="otro" data-v="${m.i}">Otro</button><button class="mini" data-a="elegir" data-v="${m.i}" aria-expanded="${pickOpen === m.i}">Elegir</button><button class="mini" data-a="nome" data-v="${m.i}">No me gusta</button><button class="mini" data-a="quitar" data-v="${m.i}">Quitar</button>${extra}`;
+      return `<div class="meal"><div class="top"><div class="nm"><span class="tag">${etq}</span><br>${esc(r.n)}</div><div class="pr">${r.min} min<br>${m.sob ? '0 € (sobras)' : eur(recCost(r, p))}</div></div>
+      <div class="btnrow">${botones}</div>
+      ${m.sob ? '<div class="cross"><b>Sobras:</b> guárdalas en la nevera en cuanto se enfríen, consúmelas en 1-2 días y recaliéntalas bien.</div>' : ''}
       ${pickOpen === m.i ? picker(m) : ''}
-      <details><summary>Ingredientes y pasos</summary>
-        <ul>${Object.entries(r.i).map(([id, q]) => `<li>${esc(D.ing[id].n)} — ${fmtQ(id, q * p)}${D.ing[id].t !== 'natural' ? badge(D.ing[id].t) : ''}</li>`).join('')}</ul>
+      <details><summary>${m.sob ? 'Pasos y nutrición' : 'Ingredientes y pasos'}</summary>
+        ${m.sob ? '<div class="mut">Los ingredientes ya van en la compra del plato que cocinas el día anterior.</div>' : `<ul>${Object.entries(r.i).map(([id, q]) => `<li>${esc(D.ing[id].n)} — ${fmtQ(id, q * p)}${D.ing[id].t !== 'natural' ? badge(D.ing[id].t) : ''}</li>`).join('')}</ul>`}
         <ol>${r.p.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
         ${nutTabla(nutRec(r), 'Nutrición por persona')}
         ${S.mixto ? `<div class="cross"><b>Contaminación cruzada:</b> ${esc(r.c || defaultCross(r))}</div>` : ''}
@@ -297,7 +359,8 @@ function picker(m) {
 function vCompra() {
   if (!activos().length) return `<div class="card empty">La lista aparece cuando generes el menú.</div>`;
   const L = lista(), porP = {};
-  for (const id of Object.keys(L)) (porP[D.ing[id].p] = porP[D.ing[id].p] || []).push(id);
+  for (const id of Object.keys(L)) if (!S.have[id]) (porP[D.ing[id].p] = porP[D.ing[id].p] || []).push(id);
+  const tengo = Object.keys(L).filter(id => S.have[id]);
   const sel = S.supers.filter(k => D.supers[k]);
   const dondeItem = id => { // dónde se cita un producto especial
     if (D.ing[id].t !== 'especial') return '';
@@ -307,7 +370,7 @@ function vCompra() {
   const especiales = Object.keys(L).filter(id => D.ing[id].t === 'especial');
   let total = 0, h = `<div class="card"><h2>Compartir la lista</h2><div class="mut">Envíala por WhatsApp o correo, o cópiala. No lleva ningún dato personal.</div>
     <div class="chips" style="margin-bottom:6px">${`<button class="chip" aria-pressed="${S.sharePend}" data-a="sharePend">Solo lo que falta por marcar</button>`}</div>
-    <div class="btnrow share"><button class="mini wa" data-a="wa">WhatsApp</button><button class="mini" data-a="mail">Correo</button><button class="mini" data-a="copy">Copiar</button>${navigator.share ? '<button class="mini" data-a="share">Compartir…</button>' : ''}</div></div>`;
+    <div class="btnrow share"><button class="mini wa" data-a="wa">WhatsApp</button><button class="mini" data-a="mail">Correo</button><button class="mini" data-a="copy">Copiar</button><button class="mini" data-a="printCompra">Imprimir</button>${navigator.share ? '<button class="mini" data-a="share">Compartir…</button>' : ''}</div></div>`;
   if (sel.length) h += `<div class="card"><h2>Dónde comprarlo</h2>` + sel.map(k => { const s = D.supers[k]; return `<div style="margin-top:10px"><b>${esc(s.n)}</b> <span class="badge b-nat">Gama ${s.gama}</span><span class="nota">${esc(s.nota)}</span></div>`; }).join('') +
     (especiales.length ? `<div class="mut" style="margin-top:12px">Esta compra incluye ${especiales.length} producto${especiales.length > 1 ? 's' : ''} especial${especiales.length > 1 ? 'es' : ''} sin gluten. Suelen costar más: la OCU calculó una cesta sin gluten alrededor de un 10 % más cara.</div>` : '') + `</div>`;
   h += `<div class="warn"><b>Antes de comprar:</b> los productos marcados «Comprobar etiqueta» o «Solo certificado sin gluten» deben llevar la indicación sin gluten o la espiga barrada. La fórmula cambia: mira siempre el envase.</div><div class="card">`;
@@ -315,10 +378,10 @@ function vCompra() {
     if (!porP[p]) continue;
     h += `<div class="aisle">${esc(p)}</div>` + porP[p].sort((a, b) => D.ing[a].n.localeCompare(D.ing[b].n, 'es')).map(id => {
       const g = D.ing[id], c = ingCost(id, L[id]); total += c;
-      return `<label class="item ${S.checks[id] ? 'done' : ''}"><input type="checkbox" data-a="chk" data-v="${id}" ${S.checks[id] ? 'checked' : ''}><span class="nm">${esc(g.n)}${badge(g.t)}<span class="nota">${fmtQ(id, L[id])} · ${eur(c)}${g.nota ? ' · ' + esc(g.nota) : ''}</span>${dondeItem(id)}</span></label>`;
+      return `<label class="item ${S.checks[id] ? 'done' : ''}"><input type="checkbox" data-a="chk" data-v="${id}" ${S.checks[id] ? 'checked' : ''}><span class="nm">${esc(g.n)}${badge(g.t)}<span class="nota">${fmtQ(id, L[id])} · ${eur(c)}${g.nota ? ' · ' + esc(g.nota) : ''}</span>${dondeItem(id)}</span><button class="mini" data-a="have" data-v="${id}">Lo tengo</button></label>`;
     }).join('');
   }
-  return h + `</div><div class="card"><h2>Total estimado ${eur(total)}</h2><div class="mut">Precios orientativos; compra por envases, así que lo real puede variar.</div></div>
+  return h + `</div>${tengo.length ? `<div class="card"><h2>Ya en casa</h2><div class="mut">No cuentan en el total ni en la lista que compartes.</div><div class="chips">${tengo.map(id => `<button class="chip" aria-pressed="false" data-a="unhave" data-v="${id}">↩ ${esc(D.ing[id].n)}</button>`).join('')}</div></div>` : ''}<div class="card"><h2>Total estimado ${eur(total)}</h2><div class="mut">Precios orientativos; compra por envases, así que lo real puede variar.</div></div>
   <div class="card mut"><b>Fuentes sobre supermercados</b> (prensa y estudios entre 2019 y 2026; las gamas cambian):<ul style="margin:6px 0 0 18px;padding:0">${D.fuentes.map(f => `<li><a href="${esc(f.u)}" target="_blank" rel="noopener noreferrer">${esc(f.t)}</a></li>`).join('')}</ul></div>`;
 }
 function render() {
@@ -346,8 +409,15 @@ document.addEventListener('click', e => {
   else if (a === 'otro') return otro(+v);
   else if (a === 'nome') return descartar(+v);
   else if (a === 'elegir') { pickOpen = pickOpen === +v ? null : +v; render(); return; }
-  else if (a === 'set') { S.plan[+v].rid = b.dataset.r; pickOpen = null; }
-  else if (a === 'quitar') { S.plan[+v].rid = null; pickOpen = null; }
+  else if (a === 'set') { desligar(+v); S.plan[+v].rid = b.dataset.r; pickOpen = null; }
+  else if (a === 'quitar') { desligar(+v); S.plan[+v].rid = null; pickOpen = null; }
+  else if (a === 'sobras') { ligar(S.plan, +v); toast('Cocinas doble y lo repites en el siguiente hueco: ahorras tiempo y evitas tirar comida.'); }
+  else if (a === 'desligar') desligar(+v);
+  else if (a === 'have') S.have = { ...S.have, [v]: true };
+  else if (a === 'unhave') { const h = { ...S.have }; delete h[v]; S.have = h; }
+  else if (a === 'veg') { const v2 = S.evitar.includes('carne') && S.evitar.includes('pescado'); S.evitar = v2 ? S.evitar.filter(x => x !== 'carne' && x !== 'pescado') : [...new Set([...S.evitar, 'carne', 'pescado'])]; }
+  else if (a === 'printMenu') return imprimirMenu();
+  else if (a === 'printCompra') return imprimirCompra();
   else if (['wa', 'mail', 'copy', 'share'].includes(a)) return compartir(a);
   save(); render();
 });

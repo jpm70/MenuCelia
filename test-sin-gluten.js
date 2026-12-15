@@ -46,6 +46,14 @@ for (const t of ['desayuno', 'comida', 'cena']) {
   }
 }
 
+// vegetariano (sin carne ni pescado) y sobras
+for (const t of ['desayuno', 'comida', 'cena']) {
+  const n = D.recetas.filter(r => r.t === t && !Object.keys(r.i).some(i => (D.ing[i].a || []).some(a => a === 'carne' || a === 'pescado'))).length;
+  if (n < 3) ko(`turno ${t} vegetariano: solo ${n} recetas`);
+}
+for (const id of D.sobrasOk) if (!D.recetas.some(r => r.id === id)) ko(`sobrasOk: ${id} no existe`);
+for (const id of D.sobrasOk) { const r = D.recetas.find(x => x.id === id); if (r && r.t === 'desayuno') ko(`sobrasOk: ${id} es un desayuno`); if (r && Object.keys(r.i).some(i => (D.ing[i].a || []).includes('pescado') && /merluza|salmon|dorada|bacalao/.test(i))) ko(`sobrasOk: ${id} lleva pescado fresco (no apto para repetir)`); }
+
 // nutrición: todos los ingredientes con datos coherentes (kcal ≈ 4P + 4(H−F) + 9G + 2F, con tolerancia)
 const SIN_CHEQUEO_ENERGIA = ['cacao']; // fibra muy alta: las tablas reales se apartan de la fórmula
 for (const id of Object.keys(D.ing)) {
