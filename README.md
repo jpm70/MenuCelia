@@ -6,7 +6,7 @@ Planificador de menú semanal **sin gluten** dentro de tu presupuesto, con lista
 
 ## Qué hace
 - Eliges comensales, presupuesto, días, turnos, estilo de cocina y alérgenos a evitar.
-- Genera el menú con 62 recetas pensadas sin gluten y ajusta el coste al presupuesto.
+- Genera el menú con 103 recetas pensadas sin gluten y ajusta el coste al presupuesto.
 - Comensales distintos por turno (p. ej. 2 en la comida y 4 en la cena).
 - Si algo no te gusta: **Otro** (al azar), **Elegir** (tú decides), **No me gusta** (no vuelve a salir) o **Quitar** el plato.
 - Tabla nutricional orientativa por receta, por día y media del menú (por persona).

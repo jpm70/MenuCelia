@@ -76,7 +76,15 @@ const MC_DATA = (() => {
     polenta:  { n: 'Polenta (maíz precocido)', p: P.de, t: 'envasado', u: 'g', c: 2.8, nota: 'Elige la que indique sin gluten: se envasa a veces en líneas con trigo.' },
     chia:     { n: 'Semillas de chía', p: P.de, t: 'natural', u: 'g', c: 9 },
     almendras:{ n: 'Almendras', p: P.de, t: 'natural', u: 'g', c: 10, a: ['fsecos'] },
-    quesocurado:{ n: 'Queso curado', p: P.hl, t: 'envasado', u: 'g', c: 12, a: ['lacteo'], nota: 'Los lonchados o rallados pueden llevar antiaglomerantes: comprueba.' }
+    quesocurado:{ n: 'Queso curado', p: P.hl, t: 'envasado', u: 'g', c: 12, a: ['lacteo'], nota: 'Los lonchados o rallados pueden llevar antiaglomerantes: comprueba.' },
+    coliflor: { n: 'Coliflor', p: P.fv, t: 'natural', u: 'g', c: 2.2 },
+    repollo:  { n: 'Repollo', p: P.fv, t: 'natural', u: 'g', c: 1.2 },
+    kiwi:     { n: 'Kiwi', p: P.fv, t: 'natural', u: 'g', c: 3.2 },
+    melon:    { n: 'Melón', p: P.fv, t: 'natural', u: 'g', c: 1.3 },
+    esparragos:{ n: 'Espárragos verdes', p: P.fv, t: 'natural', u: 'g', c: 5 },
+    alcachofas:{ n: 'Alcachofas', p: P.fv, t: 'natural', u: 'g', c: 3.5 },
+    costilla: { n: 'Costillas de cerdo (con hueso)', p: P.cp, t: 'natural', u: 'g', c: 6.5, a: ['carne'] },
+    maiz:     { n: 'Maíz dulce en lata', p: P.fe, t: 'envasado', u: 'g', c: 3.5, nota: 'Elige maíz solo (agua y sal); evita los que añadan salsas o aderezos sin etiquetar.' },
   };
 
   // Recetas: i = cantidad POR PERSONA (g, ml o ud según el ingrediente).
@@ -277,13 +285,59 @@ const MC_DATA = (() => {
     r('n29', 'Arroz con verduras y huevo', 'cena', 20, ['rapida', 'tupper', 'economica', 'equilibrado'], { arroz: 70, zanahoria: 40, judias: 50, huevo: 1, aceite: 10 },
       ['Cuece el arroz con las verduras troceadas.', 'Sirve con el huevo a la plancha.']),
     r('n30', 'Pollo en salsa de tomate con arroz', 'cena', 40, ['tupper', 'economica', 'equilibrado'], { muslo: 140, tomatefrito: 80, arroz: 60, cebolla: 30, aceite: 8 },
-      ['Dora el pollo con cebolla, añade el tomate y cuece 25 min.', 'Sirve con arroz.'])
+      ['Dora el pollo con cebolla, añade el tomate y cuece 25 min.', 'Sirve con arroz.']),
+
+    // ---------- NUEVAS (2) ----------
+    r('d19', 'Batido de fresas y yogur', 'desayuno', 4, ['rapida', 'saludable', 'equilibrado'], { yogur: 1, fresas: 100, leche: 100, miel: 5 },
+      ['Tritura todo hasta que quede cremoso.']),
+    r('d20', 'Tostada con tomate y jamón', 'desayuno', 6, ['rapida', 'equilibrado'], { pansg: 80, tomate: 60, jamon: 25, aceite: 8 },
+      ['Tuesta el pan sin gluten, ralla el tomate por encima y añade el jamón y un hilo de aceite.'], 'Tostadora exclusiva o sartén.'),
+    r('d21', 'Tortilla francesa de queso', 'desayuno', 7, ['rapida', 'economica', 'equilibrado'], { huevo: 2, quesocurado: 20, aceite: 5 },
+      ['Cuaja los huevos batidos, añade el queso rallado y dobla.'], 'Sartén limpia, sin restos de rebozados.'),
+    r('d22', 'Gachas de avena sin gluten con plátano y cacao', 'desayuno', 10, ['saludable', 'equilibrado'], { leche: 200, avenasg: 40, platano: 80, cacao: 5 },
+      ['Cuece la avena certificada con la leche 5-6 min.', 'Sirve con el plátano en rodajas y el cacao.']),
+    r('d23', 'Bol de melón, yogur y nueces', 'desayuno', 5, ['rapida', 'saludable', 'equilibrado'], { melon: 150, yogur: 1, nueces: 10 },
+      ['Trocea el melón y combina con el yogur y las nueces.']),
+    r('d24', 'Yogur con kiwi y almendras', 'desayuno', 4, ['rapida', 'saludable', 'equilibrado'], { yogur: 1, kiwi: 100, almendras: 10, miel: 5 },
+      ['Pela y trocea el kiwi, mézclalo con el yogur y termina con las almendras.']),
+
+    r('c35', 'Coliflor con patatas y huevo duro', 'comida', 30, ['economica', 'saludable', 'equilibrado'], { coliflor: 200, patata: 100, huevo: 1, ajo: 3, aceite: 12 },
+      ['Cuece la coliflor y la patata 15 min y escurre.', 'Aliña con ajo dorado en aceite y sirve con el huevo duro.']),
+    r('c36', 'Arroz con alcachofas y judías verdes', 'comida', 35, ['tupper', 'equilibrado'], { arroz: 80, alcachofas: 100, judias: 50, tomate: 50, aceite: 12 },
+      ['Sofríe alcachofas, judías y tomate.', 'Añade el arroz y el doble de agua; cuece 18 min.']),
+    r('c37', 'Costillas al horno con patatas y pimientos', 'comida', 75, ['finde', 'tupper', 'equilibrado'], { costilla: 200, patata: 150, pimiento: 50, ajo: 3, aceite: 5 },
+      ['Coloca las costillas con ajo en bandeja y hornea 30 min a 190 °C.', 'Añade patatas y pimientos y hornea 35 min más.'], 'Bandeja limpia o papel de horno nuevo; no uses adobos ni salsas sin etiquetar.'),
+    r('c38', 'Ensalada de pasta sin gluten con atún y maíz', 'comida', 20, ['rapida', 'tupper', 'equilibrado'], { pastasg: 70, atun: 1, maiz: 40, tomate: 80, pepino: 40, aceite: 10 },
+      ['Cuece la pasta sin gluten al dente en agua limpia y enfría.', 'Mezcla con el resto y aliña.'], 'Olla y colador propios o lavados a fondo.'),
+    r('c39', 'Pollo al horno con calabacín y pimientos', 'comida', 40, ['tupper', 'saludable', 'equilibrado'], { pechuga: 150, calabacin: 80, pimiento: 60, cebolla: 40, aceite: 10 },
+      ['Hornea todo troceado 30 min a 200 °C, removiendo a mitad.']),
+    r('c40', 'Lomo con cebolla pochada y patatas', 'comida', 40, ['tupper', 'economica', 'equilibrado'], { lomo: 150, cebolla: 80, patata: 150, aceite: 12 },
+      ['Pocha la cebolla 15 min.', 'Dora el lomo, añade patata en rodajas y cebolla; cuece tapado 20 min.']),
+    r('c41', 'Bacalao con garbanzos y espinacas', 'comida', 30, ['finde', 'saludable', 'equilibrado'], { bacalao: 150, garbanzos: 120, espinacas: 100, ajo: 3, aceite: 10 },
+      ['Rehoga ajo y espinacas, añade los garbanzos escurridos.', 'Coloca el bacalao encima y cuece tapado 8 min.']),
+    r('c42', 'Pasta sin gluten con verduras y queso', 'comida', 25, ['rapida', 'tupper', 'equilibrado'], { pastasg: 80, calabacin: 80, tomatetriturado: 80, quesorallado: 15, aceite: 8, cebolla: 30 },
+      ['Cuece la pasta sin gluten en agua limpia.', 'Sofríe cebolla y calabacín, añade el tomate y mezcla con la pasta y el queso.'], 'Olla y colador propios o lavados a fondo; hazla antes que cualquier pasta con gluten.'),
+
+    r('n31', 'Crema de coliflor y patata', 'cena', 25, ['tupper', 'economica', 'saludable', 'equilibrado'], { coliflor: 150, patata: 100, cebolla: 30, aceite: 8 },
+      ['Cuece las verduras con agua 20 min y tritura con el aceite.']),
+    r('n32', 'Menestra de verduras con huevo', 'cena', 35, ['finde', 'saludable', 'equilibrado'], { alcachofas: 100, judias: 60, guisantes: 40, zanahoria: 40, huevo: 1, aceite: 10 },
+      ['Cuece las verduras por orden de dureza hasta que estén tiernas.', 'Rehoga con aceite y sirve con el huevo duro.']),
+    r('n33', 'Tortilla de espárragos', 'cena', 12, ['rapida', 'economica', 'equilibrado'], { huevo: 2, esparragos: 100, cebolla: 20, aceite: 8 },
+      ['Saltea los espárragos troceados con cebolla, añade el huevo batido y cuaja.']),
+    r('n34', 'Ensalada de pollo, maíz y aguacate', 'cena', 15, ['rapida', 'saludable', 'equilibrado'], { pechuga: 100, lechuga: 0.25, maiz: 40, aguacate: 0.5, tomate: 50, aceite: 10 },
+      ['Haz la pechuga a la plancha y trocéala.', 'Mezcla con el resto y aliña.'], 'Plancha limpia, sin restos de pan o rebozados.'),
+    r('n35', 'Bacalao con pisto', 'cena', 30, ['saludable', 'equilibrado'], { bacalao: 150, calabacin: 80, pimiento: 50, tomate: 80, aceite: 8 },
+      ['Prepara el pisto con las verduras 20 min.', 'Haz el bacalao a la plancha y sirve encima.']),
+    r('n36', 'Pavo a la plancha con coliflor gratinada', 'cena', 30, ['saludable', 'equilibrado'], { pavo: 120, coliflor: 150, quesorallado: 15, aceite: 6 },
+      ['Cuece la coliflor 10 min, cubre con queso y gratina.', 'Haz el pavo a la plancha.'], 'Plancha limpia; fuente de horno limpia o papel nuevo.'),
+    r('n37', 'Revuelto de alcachofas y jamón', 'cena', 15, ['rapida', 'equilibrado'], { huevo: 2, alcachofas: 80, jamon: 20, aceite: 8 },
+      ['Saltea las alcachofas con el jamón y añade el huevo batido removiendo.'])
   ];
 
   const estilos = { equilibrado: 'Equilibrado', saludable: 'Saludable', rapida: 'Rápida', economica: 'Económica', tupper: 'Para tupper', finde: 'Fin de semana' };
   const evitar = { lacteo: 'Lácteos', lactosa: 'Lactosa', huevo: 'Huevo', carne: 'Carne', pescado: 'Pescado', fsecos: 'Frutos secos' };
   // Platos que aguantan bien 1-2 días en nevera y se pueden cocinar de más para repetir.
-  const sobrasOk = ['c1','c2','c3','c7','c9','c10','c13','c15','c19','c23','c24','c25','c27','c28','c30','c32','c34','n4','n6','n9','n16','n26','n30','n24'];
+  const sobrasOk = ['c1','c2','c3','c7','c9','c10','c13','c15','c19','c23','c24','c25','c27','c28','c30','c32','c34','n4','n6','n9','n16','n26','n30','n24','c36','c37','c39','c40','c42','n31'];
   // Supermercados. 'conf' = productos especiales que las fuentes consultadas citan expresamente en esa cadena.
   // Lo que no está en 'conf' NO significa que no exista: significa «no confirmado, búscalo con el filtro sin gluten».
   // Información de prensa y estudios (2019-2026): las gamas cambian, comprueba siempre en tienda o web.
@@ -344,7 +398,9 @@ const MC_DATA = (() => {
     pastasg: [355, 7, 77, 1.5, 3], pansg: [250, 3, 47, 4.5, 4], avenasg: [379, 13.2, 67.7, 6.5, 10.1], harinasg: [350, 4, 80, 1.5, 3],
     tortitas: [385, 8, 81, 3, 3], tortillamaiz: [218, 5.7, 44, 2.8, 4.5], cacao: [228, 20, 58, 14, 33], miel: [304, .3, 82, 0, .2],
     nueces: [654, 15, 14, 65, 6.7], mermelada: [250, .5, 62, .1, 1], jamon: [110, 18, 1.5, 4, 0], chorizo: [450, 24, 2, 38, 0],
-    polenta: [350, 8, 76, 1.5, 3], chia: [486, 17, 42, 31, 34], almendras: [579, 21, 22, 50, 12], alubias: [100, 7, 15, .5, 5]
+    polenta: [350, 8, 76, 1.5, 3], chia: [486, 17, 42, 31, 34], almendras: [579, 21, 22, 50, 12], alubias: [100, 7, 15, .5, 5],
+    coliflor: [25, 1.9, 5, .3, 2], repollo: [25, 1.3, 5.8, .1, 2.5], kiwi: [61, 1.1, 14.7, .5, 3], melon: [34, .8, 8.2, .2, .9],
+    esparragos: [20, 2.2, 3.9, .1, 2.1], alcachofas: [47, 3.3, 10.5, .2, 5.4], costilla: [170, 9.5, 0, 14, 0], maiz: [67, 2.3, 14.3, 1.2, 2]
   };
   const gud = { lechuga: 250, aguacate: 140, huevo: 55, yogur: 125, atun: 80, sardinas: 80 }; // gramos por unidad
   return { ing, recetas, estilos, evitar, sobrasOk, supers, fuentes, nut, gud, pasillos: Object.values(P) };
